@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "335169581296",
+    "project_id": "jcoder-99c6b",
+    "storage_bucket": "jcoder-99c6b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:335169581296:android:a34a95d17d05e1b57c5235",
+        "android_client_info": {
+          "package_name": "com.example.jcoder"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "335169581296-hi30ss794gpobmfu1t1pbj2lca5gghlp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.jcoder",
+            "certificate_hash": "9982f0eee76dac0205150313b302781b905a1167"
+          }
+        },
+        {
+          "client_id": "335169581296-5i79512af2ap447lvga24igfajki58ld.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNxJjYD46EN0_dfB0t-7_f9xD6bkJKQVA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "335169581296-5i79512af2ap447lvga24igfajki58ld.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

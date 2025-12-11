@@ -1,0 +1,106 @@
+package com.example.jcoder.bottomNav
+
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChatBubble
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.material.icons.outlined.ChatBubble
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Subscriptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.example.account_ui.screens.profile.ProfileScreen
+import com.example.chat_ui.screens.chat.ChatScreen
+import com.example.composables.AppBar.AppBar
+import com.example.composables.utils.getSystemTheme
+import com.example.feed_ui.screens.feed.FeedScreen
+import com.example.follow_feed_ui.screens.follow_feed.FollowFeedScreen
+import com.example.jcoder.utils.BottomNavScreen
+
+@Composable
+fun BottomNavScreen(viewmodel : BottomNavViewModel) {
+    val bottomScreenState by viewmodel.bottomNavState
+    val bottomNavBackStack = rememberNavBackStack(bottomScreenState)
+  var colorMode by remember {
+      mutableStateOf(Color.Unspecified)
+  }
+    getSystemTheme {
+        Log.d("tag1" ,"i am triggering")
+        colorMode = it
+    }
+  val screens = listOf(
+      BottomNavScreen(screen = BottomNavScreens.FeedScreen , unselectedIcon = Icons.Outlined.Home , selectedIcon = Icons.Filled.Home ) ,
+      BottomNavScreen(screen = BottomNavScreens.ChatScreen , unselectedIcon = Icons.Outlined.ChatBubble , selectedIcon = Icons.Filled.ChatBubble) ,
+      BottomNavScreen(screen = BottomNavScreens.FollowerFeedScreen , unselectedIcon = Icons.Outlined.Subscriptions , selectedIcon = Icons.Filled.Subscriptions),
+      BottomNavScreen(screen = BottomNavScreens.ProfileScreen , unselectedIcon = Icons.Outlined.Person , selectedIcon = Icons.Filled.Person)
+  )
+
+    Scaffold(modifier = Modifier.fillMaxSize() , topBar = {
+        AppBar(isMain = true , onAdd = {})
+    } , bottomBar = {
+        NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
+         screens.forEachIndexed { i ,it ->
+             NavigationBarItem(
+                 selected = bottomScreenState == it.screen ,
+  onClick = {
+      bottomNavBackStack.add(it.screen)
+      bottomNavBackStack.remove(bottomScreenState)
+       viewmodel.changeBottomNavState(it.screen)
+      Log.d("tag" , bottomNavBackStack.joinToString(" ,"))
+  } ,
+                 icon = {
+                     Icon(imageVector = if(bottomScreenState == it.screen) it.selectedIcon else it.unselectedIcon ,
+                         contentDescription = "screens")
+                 }
+             )
+         }
+        }
+    }) { ip ->
+        NavDisplay(
+            modifier = Modifier.fillMaxSize().background(colorMode).padding(ip).clip(shape = RoundedCornerShape(16.dp)),
+            backStack = bottomNavBackStack ,
+            entryProvider = entryProvider {
+                entry<BottomNavScreens.FeedScreen> {
+                    FeedScreen()
+                }
+                entry<BottomNavScreens.ChatScreen> {
+                    ChatScreen()
+                }
+                entry<BottomNavScreens.FollowerFeedScreen> {
+                    FollowFeedScreen()
+                }
+                entry<BottomNavScreens.ProfileScreen> {
+                    ProfileScreen()
+                }
+            } , entryDecorators = listOf(
+                rememberViewModelStoreNavEntryDecorator() ,
+                rememberSaveableStateHolderNavEntryDecorator()
+            )
+        )
+    }
+}

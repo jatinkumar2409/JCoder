@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="testRunner" value="CHOOSE_PER_TEST" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="gradleJvm" value="#GRADLE_LOCAL_JAVA_HOME" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/account" />
+            <option value="$PROJECT_DIR$/account/account_data" />
+            <option value="$PROJECT_DIR$/account/account_domain" />
+            <option value="$PROJECT_DIR$/account/account_ui" />
+            <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/auth" />
+            <option value="$PROJECT_DIR$/auth/auth_data" />
+            <option value="$PROJECT_DIR$/auth/auth_domain" />
+            <option value="$PROJECT_DIR$/auth/auth_ui" />
+            <option value="$PROJECT_DIR$/chat" />
+            <option value="$PROJECT_DIR$/chat/chat_data" />
+            <option value="$PROJECT_DIR$/chat/chat_domain" />
+            <option value="$PROJECT_DIR$/chat/chat_ui" />
+            <option value="$PROJECT_DIR$/core" />
+            <option value="$PROJECT_DIR$/core/composables" />
+            <option value="$PROJECT_DIR$/core/network" />
+            <option value="$PROJECT_DIR$/core/utils" />
+            <option value="$PROJECT_DIR$/feed" />
+            <option value="$PROJECT_DIR$/feed/feed_data" />
+            <option value="$PROJECT_DIR$/feed/feed_domain" />
+            <option value="$PROJECT_DIR$/feed/feed_ui" />
+            <option value="$PROJECT_DIR$/follow_feed" />
+            <option value="$PROJECT_DIR$/follow_feed/follow_feed_data" />
+            <option value="$PROJECT_DIR$/follow_feed/follow_feed_domain" />
+            <option value="$PROJECT_DIR$/follow_feed/follow_feed_ui" />
+            <option value="$PROJECT_DIR$/post" />
+            <option value="$PROJECT_DIR$/post/post_data" />
+            <option value="$PROJECT_DIR$/post/post_domain" />
+            <option value="$PROJECT_DIR$/post/post_ui" />
+            <option value="$PROJECT_DIR$/search" />
+            <option value="$PROJECT_DIR$/search/search_data" />
+            <option value="$PROJECT_DIR$/search/search_domain" />
+            <option value="$PROJECT_DIR$/search/search_ui" />
+            <option value="$PROJECT_DIR$/settings" />
+            <option value="$PROJECT_DIR$/settings/settings_data" />
+            <option value="$PROJECT_DIR$/settings/settings_module" />
+            <option value="$PROJECT_DIR$/settings/settings_ui" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>
