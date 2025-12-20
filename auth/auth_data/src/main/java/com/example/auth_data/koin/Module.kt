@@ -5,6 +5,7 @@ import com.example.auth_data.impl.verifyUserImpl
 import com.example.auth_domain.repo.signInWithGoogle
 import com.example.auth_domain.repo.verifyUser
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -15,8 +16,7 @@ import org.koin.dsl.module
 
 val authDataModule = module {
     single<HttpClient> {
-
-        HttpClient {
+        HttpClient(OkHttp) {
             install(ContentNegotiation){
                 json(Json {
                     ignoreUnknownKeys = true
@@ -30,7 +30,7 @@ val authDataModule = module {
             install(DefaultRequest){
                 url{
                     protocol = URLProtocol.HTTP
-                    host = "192.168.132.241"
+                    host =  "192.168.132.241"
                     port = 8080
                 }
 

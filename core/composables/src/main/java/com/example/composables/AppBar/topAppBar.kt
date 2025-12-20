@@ -31,9 +31,8 @@ import com.example.composables.utils.getSystemTheme
 @Composable
 fun AppBar(
     modifier: Modifier = Modifier,
-    isMain : Boolean = true,
-    onAdd : (PostType) -> Unit,
-    onBack : () -> Unit = {}
+    isAdd : Boolean ,
+    onAdd : (Int) -> Unit = {}
 ) {
    var colorMode by remember {
        mutableStateOf(Color.Unspecified)
@@ -48,50 +47,72 @@ fun AppBar(
         title = {
             Text(text = "JCoder")
         } ,
-        navigationIcon = {
-            if(!isMain){
+            actions = {
+                if(isAdd) {
                 IconButton(
                     onClick = {
-                        onBack()
+                        expanded = !expanded
                     }
                 ) {
-                    Icon(imageVector = Icons.Default.ArrowBackIosNew , contentDescription = "Back arrow")
+                    Icon(imageVector = Icons.Default.Add, contentDescription = "Add post")
                 }
-            }
-        } ,
-        actions = {
-            IconButton(
-                onClick = {
-                     expanded = !expanded
+                PostDropDown(expanded = expanded, onDismiss = {
+                    expanded = false
+                }) {
+                    onAdd(it)
+                    expanded = false
                 }
-            ) {
-                Icon(imageVector = Icons.Default.Add , contentDescription = "Add post")
-            }
-            PostDropDown(expanded = expanded , onDismiss = {
-                expanded = false
-            }) {
-                onAdd(it)
-                expanded = false
-            }
-            IconButton(
-                onClick = {
+                IconButton(
+                    onClick = {
 
+                    }
+                ) {
+                    Icon(imageVector = Icons.Default.Search, contentDescription = "Add post")
                 }
-            ) {
-                Icon(imageVector = Icons.Default.Search , contentDescription = "Add post")
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colorMode,
             titleContentColor = if (colorMode == white) black else white ,
-            navigationIconContentColor = if (colorMode == white) black else white
+           actionIconContentColor = if (colorMode == white) black else white
         ) ,
         modifier = modifier
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PostDropDown(expanded : Boolean , onDismiss : () -> Unit ,onUpload : (PostType) -> Unit) {
+fun GenericAppBar(modifier: Modifier = Modifier ,onBack : () -> Unit) {
+    var colorMode by remember {
+        mutableStateOf(Color.Unspecified)
+    }
+    getSystemTheme {
+        colorMode = it
+    }
+   TopAppBar(
+       title = {
+           Text(text = "JCoder")
+       } ,
+       navigationIcon = {
+           IconButton(
+               onClick = {
+                   onBack()
+               }
+           ) {
+               Icon(imageVector = Icons.Default.ArrowBackIosNew , contentDescription = "onBack")
+           }
+       } ,
+       colors = TopAppBarDefaults.topAppBarColors(
+           containerColor = colorMode,
+           titleContentColor = if (colorMode == white) black else white ,
+           navigationIconContentColor = if (colorMode == white) black else white
+       )
+   )
+
+
+}
+@Composable
+fun PostDropDown(expanded : Boolean , onDismiss : () -> Unit ,onUpload : (Int) -> Unit) {
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = {
@@ -101,28 +122,22 @@ fun PostDropDown(expanded : Boolean , onDismiss : () -> Unit ,onUpload : (PostTy
         DropdownMenuItem(text = {
             Text(text = "Image")
         } , onClick = {
-            onUpload(PostType.Image)
+            onUpload(0)
         })
         DropdownMenuItem(text = {
             Text(text = "ImageSet")
         } , onClick = {
-            onUpload(PostType.ImageSet)
+            onUpload(1)
         })
         DropdownMenuItem(text = {
             Text(text = "Video")
         } , onClick = {
-        onUpload(PostType.Video)
+        onUpload(2)
     })
         DropdownMenuItem(text = {
         Text(text = "Code")
     } , onClick = {
-        onUpload(PostType.Code)
+        onUpload(3)
     })
     }
-}
-sealed class PostType{
-    object Image : PostType()
-    object ImageSet : PostType()
-    object Video : PostType()
-    object Code: PostType()
 }

@@ -93,6 +93,9 @@ dependencies {
     implementation(project(":chat:chat_data"))
     implementation(project(":chat:chat_ui"))
     implementation(project(":core:composables"))
+    implementation(project(":core:network"))
+    implementation(project(":core:utils"))
+    implementation(project(":post:post_ui"))
     implementation("com.google.android.gms:play-services-identity:17.0.1")
 
 }

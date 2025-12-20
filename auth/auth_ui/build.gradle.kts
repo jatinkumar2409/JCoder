@@ -59,4 +59,5 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(project(":core:composables"))
+    implementation(project(":core:network"))
 }

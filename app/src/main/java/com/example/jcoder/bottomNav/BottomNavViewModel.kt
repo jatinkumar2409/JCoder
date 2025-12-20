@@ -2,12 +2,30 @@ package com.example.jcoder.bottomNav
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.network.networkObserver.networkObserver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-class BottomNavViewModel : ViewModel() {
+class BottomNavViewModel(private val networkObserver: networkObserver) : ViewModel() {
     val bottomNavState = mutableStateOf<BottomNavScreens>(BottomNavScreens.FeedScreen)
+    private val _networkStatus = MutableStateFlow(networkObserver.currentStatus())
+    val networkStatus = _networkStatus.asStateFlow()
+  init {
+      getNetworkStatus()
+  }
 
     fun changeBottomNavState(screen: BottomNavScreens) {
         bottomNavState.value = screen
+    }
+    fun getNetworkStatus(){
+        viewModelScope.launch(Dispatchers.IO) {
+            networkObserver.observe().collect{
+                _networkStatus.value = it
+            }
+        }
     }
 }
 

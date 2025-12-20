@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
+    val networkStatus by viewModel.networkStatus
     var colorMode by remember {
         mutableStateOf(Color.Unspecified)
     }
@@ -53,14 +54,20 @@ fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
         colorMode = it
     }
     val signinState by viewModel.signInState
-    Scaffold(modifier = Modifier.fillMaxSize().background(colorMode) , topBar = {
-        AppBar(isMain = true , onAdd = {})
+    Scaffold(modifier = Modifier
+        .fillMaxSize()
+        .background(colorMode) , topBar = {
+        AppBar(isAdd = false, onAdd = {})
     }) { ip ->
         if(!signinState){
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(ip))
+            LinearProgressIndicator(modifier = Modifier
+                .fillMaxWidth()
+                .padding(ip))
 
         }
-      Column(modifier = Modifier.fillMaxSize().padding(ip) , verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.CenterHorizontally) {
+      Column(modifier = Modifier
+          .fillMaxSize()
+          .padding(ip) , verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.CenterHorizontally) {
 
           val context = LocalContext.current
 
@@ -74,13 +81,18 @@ fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
               })
               Spacer(modifier = Modifier.height(6.dp))
               GoogleSignInButton(enabled = signinState) {
-                  viewModel.signIn(context = context, onSucess = {
-                      onSucess()
-                      Toast.makeText(context, "User singed in", Toast.LENGTH_SHORT).show()
-                  }, onError = {
-                      viewModel.changeSignInState(true)
-                      Toast.makeText(context, "Error: $it", Toast.LENGTH_SHORT).show()
-                  })
+                  if (networkStatus){
+                      viewModel.signIn(context = context, onSucess = {
+                          onSucess()
+                          Toast.makeText(context, "User singed in", Toast.LENGTH_SHORT).show()
+                      }, onError = {
+                          viewModel.changeSignInState(true)
+                          Toast.makeText(context, "Error: $it", Toast.LENGTH_SHORT).show()
+                      })
+              }
+                  else{
+                      Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()
+                  }
               }
           }
 

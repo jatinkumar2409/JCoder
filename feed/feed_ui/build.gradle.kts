@@ -56,4 +56,5 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(project(":core:network"))
 }

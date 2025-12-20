@@ -8,17 +8,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.auth_domain.repo.signInWithGoogle
 import com.example.auth_domain.repo.verifyUser
+import com.example.network.networkObserver.networkObserver
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class SignInViewModel(private val signInWithGoogle: signInWithGoogle , private val verifyUser: verifyUser) : ViewModel() {
+class SignInViewModel(private val signInWithGoogle: signInWithGoogle , private val verifyUser: verifyUser , private val networkObserver: networkObserver) : ViewModel() {
     var signInState = mutableStateOf(true)
         private set
     val auth = FirebaseAuth.getInstance()
-
+    val networkStatus = mutableStateOf(networkObserver.currentStatus())
+init {
+    viewModelScope.launch(Dispatchers.IO) {
+        networkObserver.observe().collect{
+            networkStatus.value = it
+        }
+    }
+}
     fun signIn(
         context : Context,
         onSucess : () -> Unit ,

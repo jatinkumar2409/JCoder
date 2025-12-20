@@ -6,6 +6,6 @@ import org.koin.dsl.module
 
 val mainModule = module {
     viewModel {
-        BottomNavViewModel()
+        BottomNavViewModel(get())
     }
 }

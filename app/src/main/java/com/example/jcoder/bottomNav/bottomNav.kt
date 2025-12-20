@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -43,7 +44,8 @@ import com.example.follow_feed_ui.screens.follow_feed.FollowFeedScreen
 import com.example.jcoder.utils.BottomNavScreen
 
 @Composable
-fun BottomNavScreen(viewmodel : BottomNavViewModel) {
+fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}) {
+    val networkStatus by viewmodel.networkStatus.collectAsStateWithLifecycle()
     val bottomScreenState by viewmodel.bottomNavState
     val bottomNavBackStack = rememberNavBackStack(bottomScreenState)
   var colorMode by remember {
@@ -61,7 +63,9 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel) {
   )
 
     Scaffold(modifier = Modifier.fillMaxSize() , topBar = {
-        AppBar(isMain = true , onAdd = {})
+        AppBar(isAdd = true , onAdd = {
+            onPost(it)
+        })
     } , bottomBar = {
         NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
          screens.forEachIndexed { i ,it ->
