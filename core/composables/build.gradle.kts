@@ -40,6 +40,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+    implementation(libs.androidx.ui.tooling.preview)
     testImplementation(libs.junit)
     implementation(libs.androidx.material3)
     androidTestImplementation(libs.androidx.junit)
@@ -48,4 +49,14 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
+    debugImplementation(libs.androidx.ui.tooling)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.compose.network)
+    implementation(libs.coil.video)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    implementation(libs.media3.compose)
+    implementation(libs.markdown.twain)
+    implementation(project(":core:utils"))
+
 }

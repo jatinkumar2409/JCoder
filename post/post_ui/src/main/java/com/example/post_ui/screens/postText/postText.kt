@@ -2,6 +2,7 @@ package com.example.post_ui.screens.postText
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,9 @@ import com.example.utils.postUtils.PostUploadService
 
 @Composable
 fun PostTextScreen(viewModel : PostTextViewModel , onBack : () -> Unit) {
+    BackHandler(true) {
+      onBack()
+    }
 var textWithCode by rememberSaveable() {
     mutableStateOf("")
 }
@@ -114,7 +118,7 @@ var textWithCode by rememberSaveable() {
                              putExtra("token" , it)
                              putExtra("contentType", "text")
                          }
-                      context.applicationContext.startForegroundService(intent)
+                         ContextCompat.startForegroundService(context.applicationContext , intent)
                      }
                     } else {
                         Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()

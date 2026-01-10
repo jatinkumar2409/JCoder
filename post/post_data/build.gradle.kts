@@ -46,7 +46,6 @@ dependencies {
     implementation(libs.ktor.client.android)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization)
-    implementation(libs.sili.compressor)
     implementation(project(":core:utils"))
     implementation(project(":post:post_domain"))
 

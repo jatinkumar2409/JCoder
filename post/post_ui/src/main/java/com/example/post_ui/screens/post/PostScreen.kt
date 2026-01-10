@@ -3,51 +3,38 @@ package com.example.post_ui.screens.post
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.rememberNavBackStack
-import com.example.composables.AppBar.GenericAppBar
-import com.example.composables.utils.getSystemTheme
+
+import com.example.composables.AppTheme.white
 import com.example.utils.generic.getVideoDuration
-import org.koin.java.KoinJavaComponent.inject
-import kotlin.getValue
 
 @Composable
-fun PostScreen(type : Int, onNull : () -> Unit, onVideo : (String , Long) -> Unit, onImage : (List<String>) -> Unit, onText : () -> Unit, onVideoDrop : (String) -> Unit,onBack : () -> Unit ) {
+fun PostScreen(type : Int, onBack : () -> Unit, onNull : () -> Unit, onVideo : (String, Long) -> Unit, onImage : (List<String>) -> Unit, onText : () -> Unit, onVideoDrop : (String) -> Unit) {
+    Log.d("tag" , "I am in Post screen")
+ BackHandler(true) {
+     onBack()
+ }
   val context = LocalContext.current.applicationContext
-    var appMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        appMode = it
-    }
     var uris = remember {
         mutableStateListOf<Uri>()
     }
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(appMode) ,
-        topBar = {
-            GenericAppBar{
-                onBack()
-            }
-        }
-    ) { ip ->
         when (type) {
             0 -> {
                 val launcher = rememberLauncherForActivityResult(
@@ -142,5 +129,4 @@ fun PostScreen(type : Int, onNull : () -> Unit, onVideo : (String , Long) -> Uni
               onText()
             }
         }
-    }
 }

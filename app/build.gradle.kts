@@ -96,6 +96,9 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:utils"))
     implementation(project(":post:post_ui"))
+    implementation(project(":search:search_domain"))
+    implementation(project(":search:search_data"))
+    implementation(project(":search:search_ui"))
     implementation("com.google.android.gms:play-services-identity:17.0.1")
 
 }

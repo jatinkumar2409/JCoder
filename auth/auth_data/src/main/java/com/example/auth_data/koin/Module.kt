@@ -22,11 +22,11 @@ val authDataModule = module {
                     ignoreUnknownKeys = true
                 })
             }
-//            install(HttpTimeout){
-//                requestTimeoutMillis = 10_000
-//                connectTimeoutMillis = 5_000
-//                socketTimeoutMillis = 10_000
-//            }
+            install(HttpTimeout){
+                requestTimeoutMillis = 12_000
+                connectTimeoutMillis = 10_000
+                socketTimeoutMillis = 12_000
+            }
             install(DefaultRequest){
                 url{
                     protocol = URLProtocol.HTTP

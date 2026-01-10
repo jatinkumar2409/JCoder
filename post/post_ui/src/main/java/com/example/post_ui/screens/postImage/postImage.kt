@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.composables.AppBar.GenericAppBar
@@ -167,7 +168,7 @@ fun PostImageScreen(
                             putExtra("token", it)
                             putExtra("contentType", "image")
                         }
-                        context.applicationContext.startForegroundService(intent)
+                        ContextCompat.startForegroundService(context.applicationContext , intent)
                     }
 
                 } else {

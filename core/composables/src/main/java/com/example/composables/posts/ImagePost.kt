@@ -1,0 +1,138 @@
+package com.example.composables.posts
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.ModeComment
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.example.composables.AppTheme.primaryColor
+
+
+@Composable
+fun ImagePost( isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostForUi(
+    postId = "" , userProfile = "" , userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgdsdgjdscjkdcjsmcdjjcvhhvvjdhjkajbckdbschdjhjhjskd sjdskdjskkadkljdskdlkskldsfddkjskjdfdkjkjkjskjdfdkkjjkkdkjklkjfkkklkjdklsdk" , imageUrl = ""
+)  , onProfileClick : (String)-> Unit , onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->}) {
+    var isLiked by rememberSaveable {
+        mutableStateOf(imagePost.isLikedByUser)
+    }
+    var expanded by remember { mutableStateOf(false) }
+    val configuration = LocalConfiguration.current
+    val height = configuration.screenHeightDp.dp
+    Column(modifier = Modifier.fillMaxWidth() , horizontalAlignment = Alignment.CenterHorizontally){
+        Row(modifier = Modifier.fillMaxWidth().padding(3.dp) , verticalAlignment = Alignment.CenterVertically , horizontalArrangement = Arrangement.SpaceBetween){
+            Row( verticalAlignment = Alignment.CenterVertically) {
+                AsyncImage(
+                    model = imagePost.userProfile, contentDescription = "user profile",
+                    placeholder = ColorPainter(Color.Blue), error = ColorPainter(Color.Red),
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable{
+                        onProfileClick(imagePost.userId)
+                    } ,
+                    contentScale = ContentScale.Crop
+                )
+                Text(text = imagePost.userName, fontSize = 18.sp, modifier = Modifier.padding(3.dp).clickable{
+                    onProfileClick(imagePost.userId)
+                })
+            }
+            Row{
+                 IconButton(onClick = {}) {
+                     if(isUser){
+                     Icon(imageVector = Icons.Default.Delete , contentDescription = "Delete")
+                 }
+                     else{
+                         Icon(imageVector = Icons.Default.Flag , contentDescription = "Report")
+
+                     }
+                 }
+            }
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        AsyncImage(model = imagePost.imageUrl , contentDescription = "imageUrl" , modifier = Modifier.fillMaxWidth().height(height * 0.6f).clip(RoundedCornerShape(12.dp)).padding(2.dp) ,
+            contentScale = ContentScale.Crop , placeholder = ColorPainter(Color.Red) , error = ColorPainter(
+                Color.Blue))
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(text = imagePost.caption , fontSize = 18.sp , overflow = TextOverflow.Ellipsis , modifier = Modifier.clickable{
+                expanded = !expanded
+            }.animateContentSize().padding(2.dp) , maxLines = if(expanded) Int.MAX_VALUE else 2
+            )
+        }
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(text = imagePost.caption , fontSize = 18.sp , overflow = TextOverflow.Ellipsis , modifier = Modifier.clickable{
+                expanded = !expanded
+            }.animateContentSize().padding(2.dp) , maxLines = if(expanded) Int.MAX_VALUE else 2
+            )
+            Text(text = "${imagePost.likes} likes" , fontWeight = FontWeight.SemiBold)
+        }
+        Row(modifier = Modifier.fillMaxWidth() , horizontalArrangement = Arrangement.SpaceAround) {
+            IconButton(onClick = {
+                isLiked = !isLiked
+                onLikeClick(isLiked , imagePost.postId)
+            }){
+                    Icon(imageVector = if(isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, contentDescription = "Like" , tint = primaryColor)
+            }
+            IconButton(onClick = {
+                    onCommentClick(imagePost.postId)
+            }){
+                Icon(imageVector = Icons.Outlined.ModeComment , contentDescription = "Comment" , tint = primaryColor)
+            }
+            IconButton(onClick = {}){
+                Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
+            }
+            IconButton(onClick = {}){
+                Icon(imageVector = Icons.Outlined.Bookmark , contentDescription = "Save" , tint = primaryColor)
+            }
+        }
+    }
+}
+
+data class ImagePostForUi(
+    val postId : String,
+    val userProfile : String,
+    val userName : String,
+    val caption : String,
+    val imageUrl : String,
+    val likes : Int = 0,
+    val whenUploaded : Long = 0L,
+    val isLikedByUser : Boolean = false,
+    val userId : String = ""
+)

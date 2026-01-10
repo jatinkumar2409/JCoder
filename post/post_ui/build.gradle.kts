@@ -61,7 +61,6 @@ dependencies {
     implementation(project(":core:utils"))
     implementation(project(":post:post_domain"))
     implementation(project(":core:network"))
-    implementation(project(":core:utils"))
     implementation(libs.coil.compose)
     implementation(libs.coil.compose.network)
     implementation(libs.coil.video)
@@ -70,5 +69,5 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.media3.compose)
-
+    implementation(libs.kotlinx.serialization.json)
 }

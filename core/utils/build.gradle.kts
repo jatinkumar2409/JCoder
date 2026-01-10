@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    kotlin("plugin.serialization") version "2.2.21"
 }
 
 android {
@@ -39,7 +40,6 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    implementation(libs.sili.compressor)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.android)
     implementation(libs.ktor.client.content.negotiation)
@@ -53,4 +53,5 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.media3.compose)
     implementation(libs.media3.transformer)
+    implementation(libs.kotlinx.serialization.json)
 }

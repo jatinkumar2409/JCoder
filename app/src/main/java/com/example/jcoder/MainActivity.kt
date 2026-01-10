@@ -1,17 +1,27 @@
 package com.example.jcoder
 
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.example.account_ui.screens.profile.ProfileScreen
+import com.example.account_ui.screens.profile.ProfileScreenViewModel
+import com.example.account_ui.screens.profile.UserFeedViewModel
 import com.example.auth_ui.screens.SignInScreen
 import com.example.auth_ui.screens.signin.SignInViewModel
+import com.example.composables.AppBar.GenericAppBar
 import com.example.jcoder.bottomNav.BottomNavScreens
 import com.example.jcoder.bottomNav.BottomNavViewModel
 import com.example.jcoder.ui.theme.JCoderTheme
@@ -32,11 +42,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             JCoderTheme {
                 val user = FirebaseAuth.getInstance().currentUser
-                val context = LocalContext.current
                 val startScreen = if(user == null) SignInScreen else BottomNavScreens.BottomScreen
                 val backStack = rememberNavBackStack(startScreen)
+                LaunchedEffect(backStack) {
+                    Log.d("tag" , "main back stack is ${backStack.joinToString(",")}}")
+                }
                 NavDisplay(
-                    backStack = backStack ,
+                    backStack = backStack,
                     entryProvider = entryProvider {
                         entry<SignInScreen> {
                             val viewModel : SignInViewModel = koinViewModel()
@@ -48,12 +60,28 @@ class MainActivity : ComponentActivity() {
                             val viewModel : BottomNavViewModel = koinViewModel()
                             com.example.jcoder.bottomNav.BottomNavScreen(viewModel , onPost = {
                                 backStack.add(PostScreens(it))
-                            })
+                            } , backStack = backStack)
                         }
                        entry<PostScreens> { key ->
-                           PostNavBackStack(key.type)
+                           PostNavBackStack(key.type , backStack){
+                               Log.d("tag2" , "this is running")
+                               backStack.removeLastOrNull()
+                           }
                        }
-
+                       entry<BottomNavScreens.ProfileScreen> { key ->
+                           val viewModel : ProfileScreenViewModel = koinViewModel()
+                           val userFeedViewModel : UserFeedViewModel = koinViewModel()
+                           Scaffold(modifier = Modifier.fillMaxSize() , topBar = {
+                               GenericAppBar { }
+                           }) { ip ->
+                               ProfileScreen(
+                                   modifier = Modifier.padding(ip),
+                                   viewModel = viewModel,
+                                   feedViewModel = userFeedViewModel,
+                                 userId = key.userId
+                               )
+                           }
+                       }
                     }
                 )
             }

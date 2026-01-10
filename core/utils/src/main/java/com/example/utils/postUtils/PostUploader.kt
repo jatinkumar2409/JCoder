@@ -39,7 +39,7 @@ object PostUploader : KoinComponent {
        install(DefaultRequest){
            url{
                protocol = URLProtocol.HTTP
-               host =  "192.168.132.241"
+               host =  "192.168.75.241"
                port = 8080
            }
 
@@ -75,7 +75,7 @@ private suspend fun uploadImages(uris : List<Uri>, caption : String, tags : Stri
                             headers = Headers.build {
                                 append(
                                     HttpHeaders.ContentDisposition,
-                                    "fileName=${it.name}"
+                                    "form-data; name=\"images\"; filename=\"${it}.jpg\""
                                 )
                                 append(
                                     HttpHeaders.ContentType,

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,7 +68,7 @@ fun AppBar(
 
                     }
                 ) {
-                    Icon(imageVector = Icons.Default.Search, contentDescription = "Add post")
+                    Icon(imageVector = Icons.Default.Settings, contentDescription = "Add post")
                 }
             }
         },
