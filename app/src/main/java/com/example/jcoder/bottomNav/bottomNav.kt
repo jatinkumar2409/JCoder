@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.ChatBubble
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -52,6 +54,9 @@ import com.example.feed_ui.screens.feed.FeedScreenViewModel
 import com.example.feed_ui.screens.feed.LikeAndCommentViewModel
 import com.example.follow_feed_ui.screens.follow_feed.FollowFeedScreen
 import com.example.jcoder.utils.BottomNavScreen
+import com.example.saved_ui.screens.save.SavedPostsScreen
+import com.example.saved_ui.screens.save.SavedPostsViewModel
+import com.example.saved_ui.screens.save.SavedScreenViewModel
 import com.example.search_ui.screens.search.CommentViewModel
 import com.example.search_ui.screens.search.SearchScreen
 import com.example.search_ui.screens.search.SearchScreenViewModel
@@ -59,7 +64,6 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {} , backStack : NavBackStack<NavKey>) {
-    val networkStatus by viewmodel.networkStatus.collectAsStateWithLifecycle()
     val bottomScreenState by viewmodel.bottomNavState
     val bottomNavBackStack = rememberNavBackStack(bottomScreenState)
   var colorMode by remember {
@@ -73,7 +77,7 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
   val screens = listOf(
       BottomNavScreen(screen = BottomNavScreens.FeedScreen , unselectedIcon = Icons.Outlined.Home , selectedIcon = Icons.Filled.Home ) ,
       BottomNavScreen(screen = BottomNavScreens.SearchScreen , unselectedIcon = Icons.Outlined.Search , selectedIcon = Icons.Filled.Search) ,
-      BottomNavScreen(screen = BottomNavScreens.FollowerFeedScreen , unselectedIcon = Icons.Outlined.Subscriptions , selectedIcon = Icons.Filled.Subscriptions),
+      BottomNavScreen(screen = BottomNavScreens.SavePostsScreen , unselectedIcon = Icons.Outlined.Bookmarks , selectedIcon = Icons.Filled.Bookmarks),
       BottomNavScreen(screen = BottomNavScreens.ProfileScreen("user") , unselectedIcon = Icons.Outlined.Person , selectedIcon = Icons.Filled.Person)
   )
 
@@ -118,8 +122,10 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
                     SearchScreen(viewModel = viewmodel , commentViewModel = commentViewModel , onUserClick = {
                     }){}
                 }
-                entry<BottomNavScreens.FollowerFeedScreen> {
-                    FollowFeedScreen()
+                entry<BottomNavScreens.SavePostsScreen> {
+                    val viewModel = koinViewModel<SavedPostsViewModel>()
+                    val savedViewModel = koinViewModel<SavedScreenViewModel>()
+                    SavedPostsScreen(viewModel = viewModel , savedViewModel = savedViewModel)
                 }
                 entry<BottomNavScreens.ProfileScreen> { key ->
                     val viewModel = koinViewModel<ProfileScreenViewModel>()

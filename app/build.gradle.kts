@@ -99,6 +99,9 @@ dependencies {
     implementation(project(":search:search_domain"))
     implementation(project(":search:search_data"))
     implementation(project(":search:search_ui"))
+    implementation(project(":saved:saved_domain"))
+    implementation(project(":saved:saved_data"))
+    implementation(project(":saved:saved_ui"))
     implementation("com.google.android.gms:play-services-identity:17.0.1")
 
 }

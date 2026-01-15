@@ -22,6 +22,7 @@ fun FeedList(
     lazyListState: LazyListState,
     onProfileClick : (String) -> Unit= {},
     onCommentClick : (postId : String) -> Unit = {},
+    onSaveClick : (status : Boolean , postId : String) -> Unit = {a , b ->},
     onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->},
     playingIndex: Int?,
     onVideoVisible: (index: Int, videoPost: PostDTO) -> Unit,
@@ -50,10 +51,11 @@ fun FeedList(
                           userProfile = item.userProfile,
                           userName = item.userName,
                           likes = item.likes,
+                          isSaved = item.isSaved,
                           userId = item.userId,
                           whenUploaded = item.createdAt,
                           isLikedByUser = item.isLiked
-                      ), isUser = true , appMode = appMode  , onCommentClick = onCommentClick, onLikeClick = onLikeClick , onProfileClick = onProfileClick
+                      ), isUser = true , appMode = appMode  , onCommentClick = onCommentClick, onLikeClick = onLikeClick , onSaveClick = onSaveClick , onProfileClick = onProfileClick
                   )
               }
               "image" -> {
@@ -64,11 +66,12 @@ fun FeedList(
                           userProfile = item.userProfile,
                           userName = item.userName,
                           likes = item.likes,
+                          isSaved = item.isSaved,
                           userId = item.userId,
                           whenUploaded = item.createdAt,
                           isLikedByUser = item.isLiked,
                           caption = item.caption
-                      ), isUser = true , onCommentClick = onCommentClick, onLikeClick = onLikeClick , onProfileClick = onProfileClick
+                      ), isUser = true , onCommentClick = onCommentClick, onLikeClick = onLikeClick  , onSaveClick = onSaveClick , onProfileClick = onProfileClick
                   )
               }
               "video" -> {
@@ -80,10 +83,11 @@ fun FeedList(
                        caption = item.caption,
                        userId = item.userId,
                        videoUrl = item.videoUrl,
+                       isSaved = item.isSaved,
                        likes = item.likes,
                        whenUploaded = item.createdAt,
                        isLikedByUser = item.isLiked
-                   ), exoplayer = if (playingIndex == index) exoplayer else null  , isUser = true , onCommentClick = onCommentClick , onLikeClick = onLikeClick , onProfileClick = onProfileClick
+                   ), exoplayer = if (playingIndex == index) exoplayer else null  , isUser = true , onCommentClick = onCommentClick  , onSaveClick = onSaveClick , onLikeClick = onLikeClick , onProfileClick = onProfileClick
                   )
               }
           }

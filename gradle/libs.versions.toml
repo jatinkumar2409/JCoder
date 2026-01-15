@@ -22,7 +22,6 @@ nav3Core = 	"1.1.0-alpha01"
 lifecycleViewmodelNav3 = "2.10.0"
 androidxCredentials = "1.5.0"
 coilCompose = "3.3.0"
-sili = "2.2.4"
 media3 = "1.8.0"
 markdown = "0.3.2"
 uiToolingPreview = "1.10.0"
@@ -73,7 +72,6 @@ credentials = { group = "androidx.credentials", name = "credentials", version.re
 coil-compose = {module = "io.coil-kt.coil3:coil-compose" , version.ref="coilCompose"}
 coil-compose-network = {module = "io.coil-kt.coil3:coil-network-okhttp" , version.ref="coilCompose"}
 coil-video = {module = "io.coil-kt.coil3:coil-video" , version.ref = "coilCompose"}
-sili-compressor = {module = "com.iceteck.silicompressorr:silicompressor" , version.ref = "sili"}
 media3-exoplayer = {module = "androidx.media3:media3-exoplayer" , version.ref="media3"}
 media3-ui ={module = "androidx.media3:media3-ui" , version.ref="media3"}
 media3-compose = {module = "androidx.media3:media3-ui-compose" , version.ref="media3"}

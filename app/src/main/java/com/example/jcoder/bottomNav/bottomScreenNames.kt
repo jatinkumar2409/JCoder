@@ -13,8 +13,7 @@ sealed interface BottomNavScreens : NavKey {
     @Serializable
     object SearchScreen : NavKey, BottomNavScreens
 
-    @Serializable
-    object FollowerFeedScreen : NavKey, BottomNavScreens
+    object SavePostsScreen : NavKey, BottomNavScreens
 
     @Serializable
     data class ProfileScreen(val userId : String = "user") : NavKey, BottomNavScreens

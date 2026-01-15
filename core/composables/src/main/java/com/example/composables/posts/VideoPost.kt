@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -66,11 +68,14 @@ import kotlin.Unit
 )
 @Composable
 fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProfile = "" ,
-    userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgds" , videoUrl = "") , onProfileClick : (String) -> Unit , exoplayer : ExoPlayer? , isUser : Boolean = false ,onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit) {
+    userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgds" , videoUrl = "") , onProfileClick : (String) -> Unit , exoplayer : ExoPlayer? , isUser : Boolean = false , onSaveClick : (status : Boolean , postId : String) -> Unit ,onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     var isMuted by remember { mutableStateOf(false) }
     var isLiked by rememberSaveable {
         mutableStateOf(videoPost.isLikedByUser)
+    }
+    var isSaved by rememberSaveable {
+        mutableStateOf(videoPost.isSaved)
     }
     val configuration = LocalConfiguration.current
     val height = configuration.screenHeightDp.dp
@@ -156,8 +161,11 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
             IconButton(onClick = {}){
                 Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
             }
-            IconButton(onClick = {}){
-                Icon(imageVector = Icons.Outlined.Bookmark , contentDescription = "Save" , tint = primaryColor)
+            IconButton(onClick = {
+                isSaved = !isSaved
+                onSaveClick(isSaved , videoPost.postId)
+            }){
+                Icon(imageVector = if (!isSaved) Icons.Default.BookmarkBorder else Icons.Default.Bookmark , contentDescription = "Save" , tint = primaryColor)
             }
         }
     }
@@ -173,11 +181,6 @@ data class VideoPostForUi(
      val videoLength : Long = 0L,
      val whenUploaded : Long = 0L,
      val isLikedByUser : Boolean = false,
-    val userId : String = ""
+    val userId : String = "" ,
+    val isSaved : Boolean = false
 )
-fun formatTime(ms: Long): String {
-    val totalSeconds = ms / 1000
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "%02d:%02d".format(minutes, seconds)
-}

@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.example.composables.AppBar.AppBar
 import com.example.composables.posts.VideoPost
 import com.example.composables.posts.VideoPostForUi
 import com.example.composables.utils.AppButton
+import com.example.composables.utils.DetailsDialog
 import com.example.composables.utils.NoInternet
 import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Post
@@ -63,17 +65,22 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
     var colorMode by remember {
         mutableStateOf(Color.Unspecified)
     }
+    val showDialog = remember {
+        mutableStateOf(false)
+    }
     val authUser = viewModel.auth.currentUser
     getSystemTheme {
         colorMode = it
     }
     LaunchedEffect(userId) {
-        if (userId == "user") viewModel.getUser(userId)
+        if (userId != "user") viewModel.getUser(userId)
         else viewModel.getUser(authUser?.uid!!)
     }
+
+
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val isUser = authUser?.uid == userId
+    val isUser = userId == "user"
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) {
@@ -107,9 +114,17 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
         when (user) {
             is Result.Success -> {
                 val userData = (user as Result.Success<User>).data
+                if (showDialog.value){
+                    DetailsDialog(user = userData , onDismiss = {
+                        showDialog.value = false
+                    }) {name, email ->
+                      viewModel.updateUser(name , email)
+                        showDialog.value = false
+                    }
+                }
                 Profile(modifier, userData, networkStatus, {
                     if (isUser) launcher.launch("image/*")
-                }, context , colorMode , feedViewModel  , isUser)
+                }, context , colorMode , feedViewModel  , isUser , showDialog)
             }
 
             is Result.Loading -> {
@@ -140,7 +155,7 @@ private fun Profile(
     networkStatus: Boolean = true,
     onImagePress : () -> Unit,
     context: Context = LocalContext.current,
-    colorMode : Color , viewModel: UserFeedViewModel , isUser : Boolean
+    colorMode : Color , viewModel: UserFeedViewModel , isUser : Boolean , showDialog : MutableState<Boolean>
 ) {
     Column(
         modifier = modifier
@@ -200,6 +215,7 @@ private fun Profile(
                     text = "Edit Profile",
                     appMode = colorMode
                 ) {
+                   showDialog.value = true
                 }
                 AppButton(
                     modifier = Modifier.weight(0.5f),

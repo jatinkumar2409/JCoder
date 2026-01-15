@@ -7,7 +7,7 @@ import org.koin.dsl.module
 
 val feedUiModule = module {
     viewModel {
-        FeedScreenViewModel(get() , get() , get())
+        FeedScreenViewModel(get() , get() , get() , get())
     }
     viewModel {
         LikeAndCommentViewModel(get() , get())

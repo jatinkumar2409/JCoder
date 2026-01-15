@@ -39,6 +39,10 @@
             <option value="$PROJECT_DIR$/post/post_data" />
             <option value="$PROJECT_DIR$/post/post_domain" />
             <option value="$PROJECT_DIR$/post/post_ui" />
+            <option value="$PROJECT_DIR$/saved" />
+            <option value="$PROJECT_DIR$/saved/saved_data" />
+            <option value="$PROJECT_DIR$/saved/saved_domain" />
+            <option value="$PROJECT_DIR$/saved/saved_ui" />
             <option value="$PROJECT_DIR$/search" />
             <option value="$PROJECT_DIR$/search/search_data" />
             <option value="$PROJECT_DIR$/search/search_domain" />

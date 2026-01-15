@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import com.example.feed_domain.repo.loadFeedData
 import com.example.network.networkObserver.networkObserver
+import com.example.network.save.saveOrUnsavePost
 import com.example.utils.dataModels.FeedCursor
 import com.example.utils.dataModels.Post
 import com.example.utils.dataModels.Result
@@ -16,7 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val networkObserver: networkObserver , private val player : exoplayerInstance) : ViewModel() {
+class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val networkObserver: networkObserver , private val player : exoplayerInstance ,
+    private val saveOrUnsavePost: saveOrUnsavePost) : ViewModel() {
     private val networkStatus_ = MutableStateFlow(networkObserver.currentStatus())
     val networkStatus = networkStatus_.asStateFlow()
     private val feedData_ = MutableStateFlow<FeedData>(FeedData())
@@ -77,6 +79,18 @@ class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val n
         exoplayer.prepare()
         exoplayer.playWhenReady = true
     }
+
+    fun saveOrUnsavePost(status : Boolean , postId : String , onSuccess : () -> Unit , onFailure : () -> Unit){
+        viewModelScope.launch {
+           val response =  saveOrUnsavePost.saveOrUnsavePost(postId = postId , status = status , userId = user?.uid!!)
+           when(response){
+               is Result.Success -> onSuccess()
+               is Result.Failure -> onFailure()
+               is Result.Loading -> {}
+           }
+        }
+    }
+
     fun pause(){
         exoplayer.playWhenReady = false
         playingIndex_.value = null

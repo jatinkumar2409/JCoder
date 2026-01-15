@@ -7,10 +7,9 @@ import org.koin.dsl.module
 
 val searchUiModule = module {
     viewModel {
-        SearchScreenViewModel(get() , get() , get())
+        SearchScreenViewModel(get() , get() , get() , get())
     }
     viewModel {
         CommentViewModel(get(), get())
-
     }
 }

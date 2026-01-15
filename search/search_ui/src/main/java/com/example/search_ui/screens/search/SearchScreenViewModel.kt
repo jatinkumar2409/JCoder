@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import com.example.network.networkObserver.networkObserver
+import com.example.network.save.saveOrUnsavePost
 import com.example.search_domain.repos.searchRepo
 import com.example.utils.dataModels.Result
 import com.example.utils.dataModels.User
@@ -16,7 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class SearchScreenViewModel(private val networkObserver: networkObserver , private val searchRepoVal: searchRepo , private val player : exoplayerInstance) : ViewModel() {
+class SearchScreenViewModel(private val networkObserver: networkObserver , private val searchRepoVal: searchRepo , private val player : exoplayerInstance ,
+    private val saveOrUnsavePost: saveOrUnsavePost) : ViewModel() {
     private val networkStatus_ = MutableStateFlow(networkObserver.currentStatus())
     val networkStatus = networkStatus_.asStateFlow()
     private val feedData_ = MutableStateFlow(FeedData())
@@ -82,6 +84,17 @@ class SearchScreenViewModel(private val networkObserver: networkObserver , priva
             usersList_.value = response
         }
     }
+    fun saveOrUnsavePost(postId : String , status : Boolean , onSuccess : () -> Unit , onFailure : () -> Unit){
+        viewModelScope.launch {
+            val response = saveOrUnsavePost.saveOrUnsavePost(postId = postId , userId = user?.uid!! , status = status)
+            when(response){
+                is Result.Loading -> {}
+                is Result.Failure -> onFailure()
+                is Result.Success -> onSuccess()
+            }
+        }
+    }
+
     fun playVideo(index : Int , videoPost : PostDTO){
         playingIndex_.value = index
         val mediaItem = MediaItem.fromUri(videoPost.videoUrl)

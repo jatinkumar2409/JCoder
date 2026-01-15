@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -49,11 +51,14 @@ import com.example.composables.AppTheme.primaryColor
 
 
 @Composable
-fun ImagePost( isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostForUi(
+fun ImagePost(isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostForUi(
     postId = "" , userProfile = "" , userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgdsdgjdscjkdcjsmcdjjcvhhvvjdhjkajbckdbschdjhjhjskd sjdskdjskkadkljdskdlkskldsfddkjskjdfdkjkjkjskjdfdkkjjkkdkjklkjfkkklkjdklsdk" , imageUrl = ""
-)  , onProfileClick : (String)-> Unit , onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->}) {
+)  , onProfileClick : (String)-> Unit , onCommentClick : (postId : String) -> Unit , onSaveClick : (status : Boolean , postId : String) -> Unit , onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->}) {
     var isLiked by rememberSaveable {
         mutableStateOf(imagePost.isLikedByUser)
+    }
+    var isSaved by rememberSaveable {
+        mutableStateOf(imagePost.isSaved)
     }
     var expanded by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
@@ -118,8 +123,12 @@ fun ImagePost( isUser : Boolean = false , imagePost : ImagePostForUi = ImagePost
             IconButton(onClick = {}){
                 Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
             }
-            IconButton(onClick = {}){
-                Icon(imageVector = Icons.Outlined.Bookmark , contentDescription = "Save" , tint = primaryColor)
+            IconButton(onClick = {
+                isSaved = !isSaved
+                onSaveClick(isSaved , imagePost.postId)
+            }){
+
+                Icon(imageVector = if (!isSaved) Icons.Default.BookmarkBorder else Icons.Default.Bookmark , contentDescription = "Save" , tint = primaryColor)
             }
         }
     }
@@ -134,5 +143,6 @@ data class ImagePostForUi(
     val likes : Int = 0,
     val whenUploaded : Long = 0L,
     val isLikedByUser : Boolean = false,
-    val userId : String = ""
+    val userId : String = "",
+    val isSaved : Boolean = false
 )

@@ -15,30 +15,8 @@ import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 
 val authDataModule = module {
-    single<HttpClient> {
-        HttpClient(OkHttp) {
-            install(ContentNegotiation){
-                json(Json {
-                    ignoreUnknownKeys = true
-                })
-            }
-            install(HttpTimeout){
-                requestTimeoutMillis = 12_000
-                connectTimeoutMillis = 10_000
-                socketTimeoutMillis = 12_000
-            }
-            install(DefaultRequest){
-                url{
-                    protocol = URLProtocol.HTTP
-                    host =  "192.168.132.241"
-                    port = 8080
-                }
-
-            }
-        }
-    }
     single<verifyUser> {
-        verifyUserImpl(get())
+        verifyUserImpl()
     }
    single<signInWithGoogle> {
        signInImpl()

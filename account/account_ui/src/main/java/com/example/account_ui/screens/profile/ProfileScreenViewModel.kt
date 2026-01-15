@@ -68,10 +68,17 @@ class ProfileScreenViewModel(private val userDetails: userDetails ,private val n
             }
         }
     }
-
-    fun getToken(onSucess : (String) -> Unit){
+    fun updateUser(name : String? , bio : String?){
+        getToken { it ->
+            viewModelScope.launch {
+                userDetails.updateUser(name , bio , it)
+                getUser(auth.uid!!)
+            }
+        }
+    }
+    fun getToken(onSuccess : (String) -> Unit){
         auth.currentUser?.getIdToken(true)?.addOnSuccessListener { it ->
-            onSucess(it.token!!)
+            onSuccess(it.token!!)
         }
     }
     fun reload(){

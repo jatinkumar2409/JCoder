@@ -280,6 +280,13 @@ private fun SearchFeedScreen(
                     Toast.makeText(context, "Failed to load Comments", Toast.LENGTH_SHORT).show()
                 }
             },
+            onSaveClick = { status , postId ->
+            viewModel.saveOrUnsavePost(postId = postId , status = status , onSuccess = {
+                Toast.makeText(context, "Changes Saved", Toast.LENGTH_SHORT).show()
+            }){
+                Toast.makeText(context, "Changes Failed", Toast.LENGTH_SHORT).show()
+            }
+            },
             onLikeClick = { status, postId ->
                 commentViewModel.changeLikeStatus(
                     status,
@@ -304,10 +311,13 @@ fun ShowUsersList(usersList : List<User> , onUserClick : (String) -> Unit){
         items(items = usersList){ item ->
             Row(modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp).clickable{
+                .padding(8.dp)
+                .clickable {
                     onUserClick(item.uid)
                 } , horizontalArrangement = Arrangement.spacedBy(8.dp) , verticalAlignment = Alignment.CenterVertically) {
-                AsyncImage(model = item.profilePicture , contentDescription = "Profile" , modifier = Modifier.size(48.dp).clip(CircleShape) ,
+                AsyncImage(model = item.profilePicture , contentDescription = "Profile" , modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape) ,
                     placeholder = ColorPainter(Color.LightGray) , error = ColorPainter(primaryColor)
                 )
                 Text(text = item.name , fontSize = 18.sp)

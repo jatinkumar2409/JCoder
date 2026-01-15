@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -49,12 +51,14 @@ import com.example.composables.AppTheme.primaryColor
 fun TextPost(textPost : TextPostForUi = TextPostForUi(
     text = "Hello this is the post   " +
             "``` Hello world ```" , userProfile = "" , userName = "Jatin Kumar"
-), isUser : Boolean = true, onProfileClick : (String) -> Unit, appMode : Color = black, onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean, postId : String) -> Unit
+), isUser : Boolean = true, onProfileClick : (String) -> Unit, appMode : Color = black, onSaveClick : (status : Boolean , postId : String) -> Unit, onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean, postId : String) -> Unit
 ) {
     var isLiked by rememberSaveable {
         mutableStateOf(textPost.isLikedByUser)
     }
-
+  var isSaved by rememberSaveable {
+      mutableStateOf(textPost.isSaved)
+  }
     var expanded by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()){
         Row(modifier = Modifier.fillMaxWidth().padding(3.dp) , verticalAlignment = Alignment.CenterVertically , horizontalArrangement = Arrangement.SpaceBetween){
@@ -116,8 +120,11 @@ fun TextPost(textPost : TextPostForUi = TextPostForUi(
             IconButton(onClick = {}){
                 Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
             }
-            IconButton(onClick = {}){
-                Icon(imageVector = Icons.Outlined.Bookmark , contentDescription = "Save" , tint = primaryColor)
+            IconButton(onClick = {
+                isSaved = !isSaved
+                onSaveClick(isSaved , textPost.postId)
+            }){
+                Icon(imageVector = if (!isSaved) Icons.Default.BookmarkBorder else Icons.Default.Bookmark , contentDescription = "Save" , tint = primaryColor)
             }
         }
     }
@@ -131,5 +138,6 @@ data class TextPostForUi(
     val likes : Int = 0 ,
     val whenUploaded : Long = 0L,
     val isLikedByUser : Boolean = false,
-    val userId : String = ""
+    val userId : String = "" ,
+    val isSaved : Boolean = false
 )

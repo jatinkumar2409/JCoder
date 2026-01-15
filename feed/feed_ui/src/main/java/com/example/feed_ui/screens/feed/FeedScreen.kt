@@ -149,6 +149,13 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
             onProfileClick = { it ->
        onProfileClick(it)
             },
+            onSaveClick = { status , postId ->
+           viewModel.saveOrUnsavePost(status = status , postId = postId , onSuccess = {
+               Toast.makeText(context, "Changes Saved", Toast.LENGTH_SHORT).show()
+           }){
+               Toast.makeText(context, "Changes Failed", Toast.LENGTH_SHORT).show()
+           }
+            },
             onCommentClick = { it ->
                 showBottomSheet = true
                 currentPost = it
