@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import com.example.composables.AppTheme.primaryColor
 
 @Composable
-fun AppButton(modifier: Modifier = Modifier, text : String, appMode : Color , onClick : () -> Unit) {
+fun AppButton(modifier: Modifier = Modifier , enabled : Boolean = true , text : String, appMode : Color , onClick : () -> Unit) {
     Button(
-        onClick = {onClick()} , modifier = modifier.fillMaxWidth().padding(8.dp) ,colors = ButtonDefaults.buttonColors(
+        onClick = {onClick()} , enabled = enabled , modifier = modifier.fillMaxWidth().padding(8.dp) ,colors = ButtonDefaults.buttonColors(
             containerColor = primaryColor  , contentColor = if(appMode == Color.Black) Color.White else Color.Black
         )
     ) {

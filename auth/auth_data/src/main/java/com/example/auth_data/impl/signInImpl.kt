@@ -1,5 +1,6 @@
 package com.example.auth_data.impl
 
+import android.app.Activity
 import android.content.Context
 import android.util.Log
 import androidx.credentials.CredentialManager
@@ -16,10 +17,9 @@ class signInImpl() : signInWithGoogle {
     private val firebaseAuth = FirebaseAuth.getInstance()
 
 
-   override suspend fun googleSignIn(context: Context ,onSuccess: (String) -> Unit, onError: (String) -> Unit) {
+   override suspend fun googleSignIn(context: Activity ,onSuccess: (String) -> Unit, onError: (String) -> Unit) {
       val credentialManager = CredentialManager.create(context)
         val googleIdOption: GetGoogleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(true)
             .setServerClientId(BuildConfig.GOOGLE_CLIENT_ID)
             .setAutoSelectEnabled(false)
             .setFilterByAuthorizedAccounts(false)

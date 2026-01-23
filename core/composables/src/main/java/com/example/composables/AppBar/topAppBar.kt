@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.composables.AppTheme.black
 import com.example.composables.AppTheme.primaryColor
 import com.example.composables.AppTheme.white
+import com.example.composables.utils.UpdatesIcon
 import com.example.composables.utils.getSystemTheme
 
 
@@ -32,7 +34,9 @@ import com.example.composables.utils.getSystemTheme
 @Composable
 fun AppBar(
     modifier: Modifier = Modifier,
-    isAdd : Boolean ,
+    hasUnread : Boolean,
+    onUpdates : () -> Unit ,
+    onSetting : () -> Unit ,
     onAdd : (Int) -> Unit = {}
 ) {
    var colorMode by remember {
@@ -49,7 +53,9 @@ fun AppBar(
             Text(text = "JCoder")
         } ,
             actions = {
-                if(isAdd) {
+              UpdatesIcon(hasUnread = hasUnread) {
+                  onUpdates()
+              }
                 IconButton(
                     onClick = {
                         expanded = !expanded
@@ -65,12 +71,12 @@ fun AppBar(
                 }
                 IconButton(
                     onClick = {
-
+                     onSetting()
                     }
                 ) {
                     Icon(imageVector = Icons.Default.Settings, contentDescription = "Add post")
                 }
-            }
+
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colorMode,

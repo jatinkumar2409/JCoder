@@ -2,6 +2,7 @@ package com.example.search_ui.screens.search
 
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,15 +64,18 @@ import kotlin.toString
 
 
 @Composable
-fun SearchScreen(modifier: Modifier = Modifier , viewModel: SearchScreenViewModel, commentViewModel: CommentViewModel , onUserClick : (String) -> Unit , onProfileClick: (String) -> Unit){
-    var query by rememberSaveable {
+fun SearchScreen(modifier: Modifier = Modifier , onBack : () -> Unit , viewModel: SearchScreenViewModel, commentViewModel: CommentViewModel , onUserClick : (String) -> Unit , onProfileClick: (String) -> Unit){
+    var query by rememberSaveable{
         mutableStateOf("")
     }
-    var isPosts by rememberSaveable {
+    var isPosts by rememberSaveable{
         mutableStateOf(false)
     }
-    var switchCheck by rememberSaveable {
+    var switchCheck by rememberSaveable{
         mutableStateOf(false)
+    }
+    BackHandler(true) {
+        onBack()
     }
     val usersList_ by viewModel.usersList.collectAsStateWithLifecycle()
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
@@ -81,7 +85,7 @@ fun SearchScreen(modifier: Modifier = Modifier , viewModel: SearchScreenViewMode
             value = query , onValueChange = {
                 isPosts = false
                 query = it
-               if(query.length >= 2 && switchCheck && !isPosts) viewModel.loadUsers(query)
+               if(query.length >= 2 && switchCheck) viewModel.loadUsers(query)
             } , modifier = Modifier
                 .fillMaxWidth()
                 .padding(4.dp), colors = TextFieldDefaults.colors(
@@ -98,8 +102,6 @@ fun SearchScreen(modifier: Modifier = Modifier , viewModel: SearchScreenViewMode
                if (query.trim().isNotEmpty() && isPosts) viewModel.loadNext(query)
             })
         )
-
-        // Same as feed screen just copy paste
       if (isPosts){
           SearchFeedScreen(commentViewModel, viewModel, query, onProfileClick)
       }
@@ -158,7 +160,7 @@ private fun SearchFeedScreen(
         colorMode = it
     }
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
-    val playingIndex by viewModel.playingIndex.collectAsStateWithLifecycle()
+    val playingPostId by viewModel.playingPostId.collectAsStateWithLifecycle()
     val feedData by viewModel.feedData.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val user = viewModel.user
@@ -238,9 +240,7 @@ private fun SearchFeedScreen(
         }
     }
 
-//          BackHandler(true) {
-//              onBack()
-//          }
+
     val posts = feedData.feedDto.posts
     val listState = rememberLazyListState()
     LaunchedEffect(Unit) {
@@ -255,21 +255,20 @@ private fun SearchFeedScreen(
     }
     if (!networkStatus && feedData.feedDto.posts.isEmpty()) {
         NoInternet()
-    } else if (networkStatus && feedData.isLoading){
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-    }else if(feedData.error.isNotEmpty()){
+    }
+    else if(feedData.error.isNotEmpty()){
          Box(modifier = Modifier.fillMaxSize() , contentAlignment = Alignment.Center){
              Text(text = "Something went wrong")
          }
     }
     else {
         FeedList(
+            isLoading = feedData.isLoading,
             appMode = colorMode,
             posts = posts,
             exoplayer = viewModel.exoplayer,
             lazyListState = listState,
+            uid = user?.uid!!,
             onProfileClick = { it ->
                 onProfileClick(it)
             },
@@ -290,12 +289,12 @@ private fun SearchFeedScreen(
             onLikeClick = { status, postId ->
                 commentViewModel.changeLikeStatus(
                     status,
-                    Like(postId = postId, userId = user?.uid!!)
+                    Like(postId = postId, userId = user.uid)
                 )
             },
-            playingIndex = playingIndex,
-            onVideoVisible = { i, it ->
-                viewModel.playVideo(i, it)
+            playingPostId = playingPostId ,
+            onVideoVisible = { postId ->
+                viewModel.playVideo(postId)
             },
             onPause = {
                 viewModel.pause()

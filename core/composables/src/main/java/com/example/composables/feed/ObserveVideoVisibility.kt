@@ -16,40 +16,34 @@ import kotlinx.coroutines.flow.map
 fun ObserveVideoVisibility(
     listState : LazyListState,
     posts : List<PostDTO>,
-    onVideoVisible : (index : Int , videoPost : PostDTO) -> Unit,
+    onVideoVisible : (postId : String) -> Unit,
     onNoVideoVisible : () -> Unit
 ) {
     LaunchedEffect(listState , posts){
         snapshotFlow {
             listState.layoutInfo
         }.map { layoutInfo ->
-             layoutInfo.visibleItemsInfo.mapNotNull { info ->
-                 val post = posts.getOrNull(info.index)
-                 if (post?.contentType == "video") {
-                     info
-                 } else {
-                     null
-                 }
-             }
-                 .maxByOrNull { info ->
-                 info.visibleFractionIn(
-                     listState.layoutInfo.viewportStartOffset,
-                     listState.layoutInfo.viewportEndOffset
-                 )
-                 }
+            val viewportStart = layoutInfo.viewportStartOffset
+            val viewportEnd = layoutInfo.viewportEndOffset
 
-        }.distinctUntilChangedBy { it?.index }
-            .collect { itemInfo ->
-                if (itemInfo == null){
-                    onNoVideoVisible()
-                    return@collect
-                }
-                itemInfo.let {
-                    val index = it.index
-                    val post = posts[index]
-                    onVideoVisible(index , post)
-                }
+            layoutInfo.visibleItemsInfo
+                .mapNotNull { info ->
+                    val postId = info.key as? String ?: return@mapNotNull null
+                    val post = posts.firstOrNull { it.postId == postId }
+                        ?: return@mapNotNull null
 
+                    if (post.contentType != "video") return@mapNotNull null
+
+                    val fraction = info.visibleFractionIn(viewportStart, viewportEnd)
+                    if (fraction >= 0.7f) postId else null
+                }
+                .firstOrNull()
+
+        }.distinctUntilChangedBy{ it }
+            .collect { postId ->
+                if (postId != null) {
+                    onVideoVisible(postId)
+                }
             }
     }
 }

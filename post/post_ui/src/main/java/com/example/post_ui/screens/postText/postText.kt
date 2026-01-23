@@ -38,7 +38,7 @@ import com.example.composables.utils.getSystemTheme
 import com.example.utils.postUtils.PostUploadService
 
 @Composable
-fun PostTextScreen(viewModel : PostTextViewModel , onBack : () -> Unit) {
+fun PostTextScreen(viewModel : PostTextViewModel , onClick : () -> Unit , onBack : () -> Unit) {
     BackHandler(true) {
       onBack()
     }
@@ -50,6 +50,9 @@ var textWithCode by rememberSaveable() {
     }
     var appMode by remember {
         mutableStateOf(Color.Unspecified)
+    }
+    var enabled by rememberSaveable {
+        mutableStateOf(true)
     }
     getSystemTheme {
         appMode = it
@@ -109,7 +112,7 @@ var textWithCode by rememberSaveable() {
                     )
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                AppButton(text = "Post", onClick = {
+                AppButton(text = "Post", enabled = enabled, onClick = {
                     if (networkStatus) {
                      viewModel.getToken { it ->
                          val intent = Intent(context.applicationContext , PostUploadService::class.java).apply {
@@ -119,6 +122,8 @@ var textWithCode by rememberSaveable() {
                              putExtra("contentType", "text")
                          }
                          ContextCompat.startForegroundService(context.applicationContext , intent)
+                         onClick()
+                         enabled = false
                      }
                     } else {
                         Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()

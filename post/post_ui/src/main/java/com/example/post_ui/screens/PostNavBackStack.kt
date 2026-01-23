@@ -37,7 +37,7 @@ import com.example.post_ui.screens.postVideo.PostVideoScreen
 import com.example.post_ui.screens.postVideo.PostVideoViewModel
 import org.koin.compose.viewmodel.koinViewModel
 @Composable
-fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey>, onBack : () -> Unit){
+fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey> , onClick : () -> Unit, onBack : () -> Unit){
     Log.d("tag" , "I am in Post Nav back stack")
     val navBackStack = rememberNavBackStack(PostScreens(type))
     var appMode by remember {
@@ -53,7 +53,7 @@ fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey>, onBack : () -
         GenericAppBar {
             onBack()
         }
-    }) {
+    }) { ip ->
         val context = LocalContext.current
         NavDisplay(
             backStack = navBackStack,
@@ -81,6 +81,7 @@ fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey>, onBack : () -
                     PostImageScreen(
                         imageUris = imageUris,
                         viewModel = viewModel,
+                        onClick = onClick,
                         onImageLimitBack = {
                             Toast.makeText(
                                 context,
@@ -95,7 +96,7 @@ fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey>, onBack : () -
 
                 entry<PostVideoScreen> { key ->
                     val viewModel = koinViewModel<PostVideoViewModel>()
-                    PostVideoScreen(uri = key.videoUri, viewModel = viewModel) {
+                    PostVideoScreen(uri = key.videoUri, viewModel = viewModel , onClick = onClick) {
                         navBackStack.removeLastOrNull()
                     }
                 }
@@ -114,7 +115,7 @@ fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey>, onBack : () -
                 }
                 entry<PostTextScreen> {
                     val viewModel = koinViewModel<PostTextViewModel>()
-                    PostTextScreen(viewModel = viewModel) {
+                    PostTextScreen(viewModel = viewModel , onClick = onClick) {
                        backStack.removeLastOrNull()
                     }
                 }

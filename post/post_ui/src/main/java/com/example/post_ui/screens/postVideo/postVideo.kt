@@ -48,6 +48,7 @@ import com.example.utils.postUtils.PostUploadService
 fun PostVideoScreen(
     uri : String ,
     viewModel: PostVideoViewModel ,
+    onClick : () -> Unit,
     onBack : () -> Unit
 ) {
     if (uri.isEmpty()) {
@@ -96,6 +97,9 @@ fun PostVideoScreen(
             var tags by rememberSaveable() {
                 mutableStateOf("")
             }
+            var enabled by rememberSaveable {
+                mutableStateOf(true)
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Spacer(modifier = Modifier.height(12.dp))
             Row(
@@ -143,7 +147,7 @@ fun PostVideoScreen(
                 )
             )
             Spacer(modifier = Modifier.height(12.dp))
-            AppButton(text = "Post", onClick = {
+            AppButton(text = "Post", enabled = enabled, onClick = {
                 if (networkStatus) {
                     viewModel.getToken { it ->
                         val intent = Intent(
@@ -160,6 +164,8 @@ fun PostVideoScreen(
                             putExtra("contentType", "video")
                         }
                         ContextCompat.startForegroundService(context.applicationContext , intent)
+                        enabled = false
+                        onClick()
                     }
 
                 } else {

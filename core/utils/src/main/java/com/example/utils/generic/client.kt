@@ -19,7 +19,7 @@ fun httpClient(socketTimeout : Long , connectTimeout : Long , requestTimeout : L
         install(DefaultRequest){
             url{
                 protocol = URLProtocol.HTTP
-                host =  "192.168.167.241"
+                host =  "192.168.23.241"
                 port = 8080
             }
         }

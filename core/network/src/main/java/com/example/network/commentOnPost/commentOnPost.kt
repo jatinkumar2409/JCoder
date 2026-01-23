@@ -47,6 +47,7 @@ class commentOnPost{
             if (response.status.isSuccess()) Result.Success(true)
             else Result.Failure("Something went wrong")
         }catch (e : Exception){
+            Log.d("tag1212" , "Exc at deleting comment is ${e.message}")
             Result.Failure(e.message.toString())
         }
     }

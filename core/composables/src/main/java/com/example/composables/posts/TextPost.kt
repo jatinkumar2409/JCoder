@@ -45,13 +45,13 @@ import coil3.compose.AsyncImage
 import com.colintheshots.twain.MarkdownText
 import com.example.composables.AppTheme.black
 import com.example.composables.AppTheme.primaryColor
-
+import com.example.utils.generic.toLocalTime
 
 @Composable
 fun TextPost(textPost : TextPostForUi = TextPostForUi(
     text = "Hello this is the post   " +
             "``` Hello world ```" , userProfile = "" , userName = "Jatin Kumar"
-), isUser : Boolean = true, onProfileClick : (String) -> Unit, appMode : Color = black, onSaveClick : (status : Boolean , postId : String) -> Unit, onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean, postId : String) -> Unit
+) , isHome : Boolean = false, onDelete : (String) -> Unit = {}, isUser : Boolean = true, onProfileClick : (String) -> Unit, appMode : Color = black, onSaveClick : (status : Boolean , postId : String) -> Unit, onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean, postId : String) -> Unit
 ) {
     var isLiked by rememberSaveable {
         mutableStateOf(textPost.isLikedByUser)
@@ -75,30 +75,30 @@ fun TextPost(textPost : TextPostForUi = TextPostForUi(
                     onProfileClick(textPost.userId)
                 })
             }
-            Row{
-                if(!isUser) {
-                    Button(onClick = {},
-                        colors = ButtonDefaults.buttonColors(containerColor = primaryColor)) {
-                        Text(text = "Follow")
+
+                IconButton(onClick = {
+                    if (isHome){
+                        onDelete(textPost.postId)
                     }
-                }
-                IconButton(onClick = {}) {
-                    if(isUser){
-                        Icon(imageVector = Icons.Default.Delete , contentDescription = "Delete")
+                }) {
+                    if(isUser) {
+                        if (isHome) {
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete")
+                        }
                     }
                     else{
                         Icon(imageVector = Icons.Default.Flag , contentDescription = "Report")
 
                     }
                 }
-            }
+
         }
         MarkdownText(
             markdown = textPost.text , maxLines = if(expanded) Int.MAX_VALUE else 12 ,
             color = if(appMode == black) Color.White else Color.Black  ,
         )
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text(text = "${textPost.likes} likes" , fontWeight = FontWeight.SemiBold)
+            Text(text = "${textPost.likes} likes • ${textPost.whenUploaded.toLocalTime()}" , fontWeight = FontWeight.SemiBold)
         }
         Row(modifier = Modifier.fillMaxWidth() , horizontalArrangement = Arrangement.SpaceAround) {
                     IconButton(onClick = {
@@ -116,9 +116,6 @@ fun TextPost(textPost : TextPostForUi = TextPostForUi(
                 onCommentClick(textPost.postId)
             }){
                 Icon(imageVector = Icons.Outlined.ModeComment , contentDescription = "Comment" , tint = primaryColor)
-            }
-            IconButton(onClick = {}){
-                Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
             }
             IconButton(onClick = {
                 isSaved = !isSaved

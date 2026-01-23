@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +32,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.toString
 
 @Composable
-fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewModel ,savedViewModel : SavedScreenViewModel){
+fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewModel ,savedViewModel : SavedScreenViewModel ,onProfileClick : (String) -> Unit){
     var colorMode by remember {
         mutableStateOf(Color.Unspecified)
     }
@@ -45,7 +46,7 @@ fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewMod
     val isCommentsLoading by savedViewModel.isCommentsLoading
     val savedPosts by viewModel.savedPosts.collectAsStateWithLifecycle()
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
-    val playingIndex by viewModel.playingIndex.collectAsStateWithLifecycle()
+    val playingPostId by viewModel.playingPostId.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val context = LocalContext.current
     val user = viewModel.user
@@ -114,51 +115,62 @@ fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewMod
     if (!networkStatus && savedPosts.posts.isEmpty()){
         NoInternet()
     }
-    else if (savedPosts.isLoading){
-        LoadingScreen()
-    }
     else if(savedPosts.error.isNotEmpty()){
         Box(modifier = Modifier.fillMaxSize() , contentAlignment = Alignment.Center){
             Text(text = "Something went wrong")
         }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
-        FeedList(
-            appMode = colorMode,
-            posts = savedPosts.posts,
-            exoplayer = viewModel.player,
-            playingIndex = playingIndex,
-            lazyListState = listState,
-            onProfileClick = { },
-            onCommentClick = { it ->
-                showBottomSheet = true
-                currentPost = it
-                savedViewModel.loadComments(it){
-                    Toast.makeText(context, "Failed to load Comments", Toast.LENGTH_SHORT).show()
-                }
-            },
-            onSaveClick = {status , postId ->
-                viewModel.saveOrUnsavePost(status , postId , onSuccess = {
-                    Toast.makeText(context, "Changes Saved", Toast.LENGTH_SHORT).show()
-                }){
-                    Toast.makeText(context, "Failed to Save Changes", Toast.LENGTH_SHORT).show()
-                }
-},
-            onLikeClick = {status , postId ->
-                savedViewModel.changeLikeStatus(status ,Like(postId = postId , userId = user?.uid!!))
+    else {
+        Log.d("tag1" , savedPosts.posts.joinToString(" , "))
+        PullToRefreshBox(isRefreshing = false , onRefresh = {
+            viewModel.loadSavedPosts()
+        }) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                FeedList(
+                    isLoading = savedPosts.isLoading,
+                    appMode = colorMode,
+                    posts = savedPosts.posts,
+                    exoplayer = viewModel.player,
+                    playingPostId = playingPostId,
+                    lazyListState = listState,
+                    uid = user?.uid!!,
+                    onProfileClick = onProfileClick,
+                    onCommentClick = { it ->
+                        showBottomSheet = true
+                        currentPost = it
+                        savedViewModel.loadComments(it) {
+                            Toast.makeText(context, "Failed to load Comments", Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    },
+                    onSaveClick = { status, postId ->
+                        viewModel.saveOrUnsavePost(status, postId, onSuccess = {
+                            Toast.makeText(context, "Changes Saved", Toast.LENGTH_SHORT).show()
+                        }) {
+                            Toast.makeText(context, "Failed to Save Changes", Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    },
+                    onLikeClick = { status, postId ->
+                        savedViewModel.changeLikeStatus(
+                            status,
+                            Like(postId = postId, userId = user?.uid!!)
+                        )
 
-},
-            onVideoVisible = {i , post->
-              viewModel.playVideo(i , post)
-            },
-            onPause = {
-                viewModel.pause()
-            },
-            onNoVideoVisible = {
-                viewModel.pause()
-                               },
-        )
+                    },
+                    onVideoVisible = { postId ->
+                        viewModel.playVideo(postId)
+                    },
+                    onPause = {
+                        viewModel.pause()
+                    },
+                    onNoVideoVisible = {
+                        viewModel.pause()
+                    },
+                )
 
+            }
+        }
     }
 }
 private fun LazyListState.shouldLoadNextPage() : Boolean{

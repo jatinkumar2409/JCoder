@@ -13,6 +13,7 @@ sealed interface BottomNavScreens : NavKey {
     @Serializable
     object SearchScreen : NavKey, BottomNavScreens
 
+    @Serializable
     object SavePostsScreen : NavKey, BottomNavScreens
 
     @Serializable

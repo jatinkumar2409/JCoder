@@ -3,6 +3,7 @@ package com.example.utils.postUtils
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.example.utils.generic.httpClient
 import com.example.utils.postUtils.PostUploader.client
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -25,26 +26,7 @@ import org.koin.core.component.inject
 import java.io.File
 
 object PostUploader : KoinComponent {
-   val client = HttpClient(OkHttp) {
-       install(ContentNegotiation){
-           json(Json {
-               ignoreUnknownKeys = true
-           })
-       }
-            install(HttpTimeout){
-                connectTimeoutMillis = 120_000
-                requestTimeoutMillis = 300_000
-                socketTimeoutMillis = 300_000
-            }
-       install(DefaultRequest){
-           url{
-               protocol = URLProtocol.HTTP
-               host =  "192.168.75.241"
-               port = 8080
-           }
-
-       }
-   }
+  val client = httpClient(socketTimeout = 300_000 , connectTimeout = 120_000 , requestTimeout = 300_000)
     val context : Context by inject()
 
     suspend fun uplaodPost(uris : List<Uri>, caption : String, tags : String, token : String , contentType : String) : String {

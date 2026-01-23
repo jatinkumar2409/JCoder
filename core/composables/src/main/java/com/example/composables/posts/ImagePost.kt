@@ -1,8 +1,10 @@
 package com.example.composables.posts
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -25,6 +31,8 @@ import androidx.compose.material.icons.outlined.ModeComment
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -48,12 +56,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.composables.AppTheme.primaryColor
+import com.example.utils.generic.toLocalTime
 
-
+@Preview(showBackground = true)
 @Composable
-fun ImagePost(isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostForUi(
-    postId = "" , userProfile = "" , userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgdsdgjdscjkdcjsmcdjjcvhhvvjdhjkajbckdbschdjhjhjskd sjdskdjskkadkljdskdlkskldsfddkjskjdfdkjkjkjskjdfdkkjjkkdkjklkjfkkklkjdklsdk" , imageUrl = ""
-)  , onProfileClick : (String)-> Unit , onCommentClick : (postId : String) -> Unit , onSaveClick : (status : Boolean , postId : String) -> Unit , onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->}) {
+fun ImagePost(isUser : Boolean = false ,isHome : Boolean = false , onDelete : (String) -> Unit = {} , imagePost : ImagePostForUi = ImagePostForUi(
+    postId = "" , userProfile = "" , userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdh" , imageUrls = listOf("" , "")
+)  , onProfileClick : (String)-> Unit ={} , onCommentClick : (postId : String) -> Unit = {} , onSaveClick : (status : Boolean , postId : String) -> Unit = { a, b ->} , onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->}) {
     var isLiked by rememberSaveable {
         mutableStateOf(imagePost.isLikedByUser)
     }
@@ -68,7 +77,7 @@ fun ImagePost(isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostF
             Row( verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
                     model = imagePost.userProfile, contentDescription = "user profile",
-                    placeholder = ColorPainter(Color.Blue), error = ColorPainter(Color.Red),
+                    placeholder = ColorPainter(Color.Gray), error = ColorPainter(Color.DarkGray),
                     modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable{
                         onProfileClick(imagePost.userId)
                     } ,
@@ -79,9 +88,15 @@ fun ImagePost(isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostF
                 })
             }
             Row{
-                 IconButton(onClick = {}) {
+                 IconButton(onClick = {
+                     if (isHome){
+                         onDelete(imagePost.postId)
+                     }
+                 }) {
                      if(isUser){
-                     Icon(imageVector = Icons.Default.Delete , contentDescription = "Delete")
+                         if(isHome) {
+                             Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete")
+                         }
                  }
                      else{
                          Icon(imageVector = Icons.Default.Flag , contentDescription = "Report")
@@ -91,22 +106,51 @@ fun ImagePost(isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostF
             }
         }
         Spacer(modifier = Modifier.height(2.dp))
-        AsyncImage(model = imagePost.imageUrl , contentDescription = "imageUrl" , modifier = Modifier.fillMaxWidth().height(height * 0.6f).clip(RoundedCornerShape(12.dp)).padding(2.dp) ,
-            contentScale = ContentScale.Crop , placeholder = ColorPainter(Color.Red) , error = ColorPainter(
-                Color.Blue))
+        val pageCount = rememberPagerState(pageCount = {imagePost.imageUrls.size})
+        HorizontalPager(state = pageCount) { page ->
+            Box(modifier = Modifier.fillMaxWidth().height(height * 0.6f)) {
+                AsyncImage(
+                    model = imagePost.imageUrls[page],
+                    contentDescription = "imageUrl",
+                    modifier = Modifier.fillMaxWidth().height(height * 0.6f)
+                        .clip(RoundedCornerShape(12.dp)).padding(2.dp),
+                    contentScale = ContentScale.Crop,
+                    placeholder = ColorPainter(Color.Red),
+                    error = ColorPainter(
+                        Color.Blue
+                    )
+                )
+                if (imagePost.imageUrls.size > 1) {
+                    Box(modifier = Modifier.align(Alignment.TopEnd)
+                     .padding(4.dp)) {
+                        Card(modifier = Modifier.wrapContentSize() , shape = CircleShape , colors = CardDefaults.cardColors(containerColor = Color.Gray)) {
+                            Text(
+                                text = "${pageCount.currentPage + 1}/${imagePost.imageUrls.size}",
+                                fontSize = 20.sp,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
         Spacer(modifier = Modifier.height(4.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text(text = imagePost.caption , fontSize = 18.sp , overflow = TextOverflow.Ellipsis , modifier = Modifier.clickable{
-                expanded = !expanded
-            }.animateContentSize().padding(2.dp) , maxLines = if(expanded) Int.MAX_VALUE else 2
+            Text(
+                text = imagePost.caption,
+                fontSize = 18.sp,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable {
+                    expanded = !expanded
+                }.animateContentSize().padding(2.dp),
+                maxLines = if (expanded) Int.MAX_VALUE else 2
             )
         }
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text(text = imagePost.caption , fontSize = 18.sp , overflow = TextOverflow.Ellipsis , modifier = Modifier.clickable{
-                expanded = !expanded
-            }.animateContentSize().padding(2.dp) , maxLines = if(expanded) Int.MAX_VALUE else 2
+            Text(
+                text = "${imagePost.likes} likes • ${imagePost.whenUploaded.toLocalTime()}",
+                fontWeight = FontWeight.SemiBold
             )
-            Text(text = "${imagePost.likes} likes" , fontWeight = FontWeight.SemiBold)
         }
         Row(modifier = Modifier.fillMaxWidth() , horizontalArrangement = Arrangement.SpaceAround) {
             IconButton(onClick = {
@@ -119,9 +163,6 @@ fun ImagePost(isUser : Boolean = false , imagePost : ImagePostForUi = ImagePostF
                     onCommentClick(imagePost.postId)
             }){
                 Icon(imageVector = Icons.Outlined.ModeComment , contentDescription = "Comment" , tint = primaryColor)
-            }
-            IconButton(onClick = {}){
-                Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
             }
             IconButton(onClick = {
                 isSaved = !isSaved
@@ -139,7 +180,7 @@ data class ImagePostForUi(
     val userProfile : String,
     val userName : String,
     val caption : String,
-    val imageUrl : String,
+    val imageUrls : List<String>,
     val likes : Int = 0,
     val whenUploaded : Long = 0L,
     val isLikedByUser : Boolean = false,

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.composables.AppBar.AppBar
+import com.example.composables.AppBar.GenericAppBar
 import com.example.composables.utils.getSystemTheme
 import com.google.android.gms.common.SignInButton
 import kotlinx.coroutines.launch
@@ -57,7 +58,7 @@ fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
     Scaffold(modifier = Modifier
         .fillMaxSize()
         .background(colorMode) , topBar = {
-        AppBar(isAdd = false, onAdd = {})
+        GenericAppBar(){}
     }) { ip ->
         if(!signinState){
             LinearProgressIndicator(modifier = Modifier
@@ -70,7 +71,9 @@ fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
           .padding(ip) , verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.CenterHorizontally) {
 
           val context = LocalContext.current
-
+          val activity = remember(context) {
+              context as? Activity
+          }
               Text(text = buildAnnotatedString {
                   withStyle(SpanStyle(color = Color.Black , fontWeight = FontWeight.SemiBold , fontSize = 24.sp)){
                       append("Welcome to")
@@ -82,13 +85,15 @@ fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
               Spacer(modifier = Modifier.height(6.dp))
               GoogleSignInButton(enabled = signinState) {
                   if (networkStatus){
-                      viewModel.signIn(context = context, onSucess = {
-                          onSucess()
-                          Toast.makeText(context, "User singed in", Toast.LENGTH_SHORT).show()
-                      }, onError = {
-                          viewModel.changeSignInState(true)
-                          Toast.makeText(context, "Error: $it", Toast.LENGTH_SHORT).show()
-                      })
+                      if (activity != null) {
+                          viewModel.signIn(context = activity, onSucess = {
+                              onSucess()
+                              Toast.makeText(context, "User singed in", Toast.LENGTH_SHORT).show()
+                          }, onError = {
+                              viewModel.changeSignInState(true)
+                              Toast.makeText(context, "Error: $it", Toast.LENGTH_SHORT).show()
+                          })
+                      }
               }
                   else{
                       Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()

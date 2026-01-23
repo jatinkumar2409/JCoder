@@ -41,7 +41,7 @@ import com.example.utils.dtos.FeedDTO
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
-fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentViewModel , onBack : () -> Unit , onProfileClick : (String) -> Unit ){
+fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentViewModel , onBack : () -> Unit , onProfileClick : (String) -> Unit){
     var showBottomSheet by remember {
         mutableStateOf(false)
     }
@@ -54,7 +54,7 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
         colorMode = it
     }
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
-    val playingIndex by viewModel.playingIndex.collectAsStateWithLifecycle()
+    val playingPostId by viewModel.playingPostId.collectAsStateWithLifecycle()
     val feedData by viewModel.feedData.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val user = viewModel.user
@@ -96,7 +96,6 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
             val comment = it.copy(postId = currentPost)
             likeViewModel.addComment(comment = comment , onSuccess = {
                 Toast.makeText(context, "Comment Added", Toast.LENGTH_SHORT).show()
-
             } , onFailure = {
                 Toast.makeText(context, "Failed to add Comment", Toast.LENGTH_SHORT).show()
             })
@@ -130,11 +129,6 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
     if(!networkStatus && feedData.feedDto.posts.isEmpty()){
         NoInternet()
     }
-    else if(networkStatus && feedData.isLoading){
-        Box(modifier = Modifier.fillMaxSize() , contentAlignment = Alignment.Center){
-            CircularProgressIndicator()
-        }
-    }
     else if(feedData.error.isNotEmpty()){
         Box(modifier = Modifier.fillMaxSize() , contentAlignment = Alignment.Center){
             Text(text = "Something went wrong")
@@ -142,10 +136,12 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
     }
     else {
         FeedList(
+            isLoading = feedData.isLoading,
             appMode = colorMode,
             posts = posts,
             exoplayer = viewModel.exoplayer,
             lazyListState = listState,
+            uid = user?.uid!!,
             onProfileClick = { it ->
        onProfileClick(it)
             },
@@ -166,9 +162,9 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
             onLikeClick = { status , postId ->
                 likeViewModel.changeLikeStatus(status , Like(postId = postId , userId = user?.uid!!))
             },
-            playingIndex = playingIndex,
-            onVideoVisible = { i, it ->
-                viewModel.playVideo(i, it)
+            playingPostId = playingPostId,
+            onVideoVisible = { postId ->
+                viewModel.playVideo(postId)
             },
             onPause = {
                 viewModel.pause()

@@ -50,6 +50,7 @@ fun PostImageScreen(
     imageUris: List<Uri>,
     viewModel: PostImageViewModel ,
     onImageLimitBack : () -> Unit ,
+    onClick : () -> Unit ,
     onBack : () -> Unit
 ) {
     if(imageUris.size > 8){
@@ -85,6 +86,9 @@ fun PostImageScreen(
             }
             var tags by rememberSaveable() {
                 mutableStateOf("")
+            }
+            var enabled by rememberSaveable {
+                mutableStateOf(true)
             }
             Spacer(modifier = Modifier.height(12.dp))
             val pagerState = rememberPagerState(pageCount = { imageUris.size })
@@ -152,7 +156,7 @@ fun PostImageScreen(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            AppButton(text = "Post", onClick = {
+            AppButton(text = "Post", enabled = enabled , onClick = {
                 if (networkStatus) {
                     viewModel.getToken { it ->
                         val intent = Intent(
@@ -169,6 +173,8 @@ fun PostImageScreen(
                             putExtra("contentType", "image")
                         }
                         ContextCompat.startForegroundService(context.applicationContext , intent)
+                        onClick()
+                        enabled = false
                     }
 
                 } else {

@@ -19,10 +19,6 @@
             <option value="$PROJECT_DIR$/auth/auth_data" />
             <option value="$PROJECT_DIR$/auth/auth_domain" />
             <option value="$PROJECT_DIR$/auth/auth_ui" />
-            <option value="$PROJECT_DIR$/chat" />
-            <option value="$PROJECT_DIR$/chat/chat_data" />
-            <option value="$PROJECT_DIR$/chat/chat_domain" />
-            <option value="$PROJECT_DIR$/chat/chat_ui" />
             <option value="$PROJECT_DIR$/core" />
             <option value="$PROJECT_DIR$/core/composables" />
             <option value="$PROJECT_DIR$/core/network" />
@@ -31,14 +27,14 @@
             <option value="$PROJECT_DIR$/feed/feed_data" />
             <option value="$PROJECT_DIR$/feed/feed_domain" />
             <option value="$PROJECT_DIR$/feed/feed_ui" />
-            <option value="$PROJECT_DIR$/follow_feed" />
-            <option value="$PROJECT_DIR$/follow_feed/follow_feed_data" />
-            <option value="$PROJECT_DIR$/follow_feed/follow_feed_domain" />
-            <option value="$PROJECT_DIR$/follow_feed/follow_feed_ui" />
             <option value="$PROJECT_DIR$/post" />
             <option value="$PROJECT_DIR$/post/post_data" />
             <option value="$PROJECT_DIR$/post/post_domain" />
             <option value="$PROJECT_DIR$/post/post_ui" />
+            <option value="$PROJECT_DIR$/reports" />
+            <option value="$PROJECT_DIR$/reports/reports_data" />
+            <option value="$PROJECT_DIR$/reports/reports_domain" />
+            <option value="$PROJECT_DIR$/reports/reports_ui" />
             <option value="$PROJECT_DIR$/saved" />
             <option value="$PROJECT_DIR$/saved/saved_data" />
             <option value="$PROJECT_DIR$/saved/saved_domain" />
@@ -51,6 +47,14 @@
             <option value="$PROJECT_DIR$/settings/settings_data" />
             <option value="$PROJECT_DIR$/settings/settings_module" />
             <option value="$PROJECT_DIR$/settings/settings_ui" />
+            <option value="$PROJECT_DIR$/singlePost" />
+            <option value="$PROJECT_DIR$/singlePost/singlePost_data" />
+            <option value="$PROJECT_DIR$/singlePost/singlePost_domain" />
+            <option value="$PROJECT_DIR$/singlePost/singlePost_ui" />
+            <option value="$PROJECT_DIR$/updates" />
+            <option value="$PROJECT_DIR$/updates/updates_data" />
+            <option value="$PROJECT_DIR$/updates/updates_domain" />
+            <option value="$PROJECT_DIR$/updates/updates_ui" />
           </set>
         </option>
       </GradleProjectSettings>

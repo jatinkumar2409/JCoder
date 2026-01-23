@@ -8,12 +8,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.account_domain.repo.follow.changeFollowStatus
 import com.example.account_domain.repo.userDetails.userDetails
 import com.example.account_domain.repo.userDetails.userPosts
 import com.example.network.networkObserver.networkObserver
 import com.example.utils.dataModels.Post
 import com.example.utils.dataModels.Result
 import com.example.utils.dataModels.User
+import com.example.utils.dtos.UserDTO
 import com.example.utils.exoplayer.exoplayerInstance
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
@@ -22,8 +24,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ProfileScreenViewModel(private val userDetails: userDetails ,private val networkObserver: networkObserver , ) : ViewModel() {
-    val user = mutableStateOf<Result<User>>(Result.Loading())
+class ProfileScreenViewModel(private val userDetails: userDetails ,private val networkObserver: networkObserver , private val changeFollowStatusVal: changeFollowStatus) : ViewModel() {
+    val user = mutableStateOf<Result<UserDTO>>(Result.Loading())
     val auth = FirebaseAuth.getInstance()
     private val networkStatus_ = MutableStateFlow(networkObserver.currentStatus())
     val networkStatus = networkStatus_.asStateFlow()
@@ -35,7 +37,7 @@ class ProfileScreenViewModel(private val userDetails: userDetails ,private val n
     fun getUser(uid : String){
         user.value = Result.Loading()
         viewModelScope.launch {
-           val res =userDetails.getUser(uid)
+           val res =userDetails.getUser(uid , auth.currentUser?.uid!!)
             user.value = res
         }
     }
@@ -73,6 +75,18 @@ class ProfileScreenViewModel(private val userDetails: userDetails ,private val n
             viewModelScope.launch {
                 userDetails.updateUser(name , bio , it)
                 getUser(auth.uid!!)
+            }
+        }
+    }
+    fun changeFollowStatus(status : Boolean , followeeId : String , onSucess: () -> Unit , onFailure : () -> Unit){
+        getToken { it ->
+            viewModelScope.launch {
+               val response =  changeFollowStatusVal.changeFollowStatus(status = status  , token = it, followeeId = followeeId)
+              when(response){
+                  is Result.Failure -> onFailure()
+                  is Result.Loading -> {}
+                  is Result.Success -> onSucess()
+              }
             }
         }
     }

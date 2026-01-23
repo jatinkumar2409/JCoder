@@ -14,6 +14,11 @@ import com.example.saved_data.koin.savedDataModule
 import com.example.saved_ui.koin.savedUiModule
 import com.example.search_data.koin.searchDataModule
 import com.example.search_ui.koin.searchUiModule
+import com.example.settings_ui.koin.settingsUiModule
+import com.example.singlepost_data.koin.singlePostDataModule
+import com.example.singlepost_ui.koin.singlePostUiModule
+import com.example.updates_data.koin.updatesDataModule
+import com.example.updates_ui.koin.updatesUiModule
 import com.example.utils.koin.utilsModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -26,7 +31,8 @@ class JcoderApp : Application() {
             modules(listOf(
                 authDomainModule, authUiModule , authDataModule , mainModule , networkModule , postUiModule , utilsModule ,
                 accountUiModule , accountDataModule , feedDataModule , feedUiModule , searchUiModule , searchDataModule ,
-                savedUiModule , savedDataModule
+                savedUiModule , savedDataModule, singlePostUiModule , singlePostDataModule , settingsUiModule , updatesUiModule ,
+                updatesDataModule
                     ))
         }
 

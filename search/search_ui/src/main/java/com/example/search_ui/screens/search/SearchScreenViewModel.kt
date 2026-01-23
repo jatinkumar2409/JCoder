@@ -24,8 +24,8 @@ class SearchScreenViewModel(private val networkObserver: networkObserver , priva
     private val feedData_ = MutableStateFlow(FeedData())
     val feedData = feedData_.asStateFlow()
     val exoplayer = player.createExoplayer(false)
-    private val playingIndex_ = MutableStateFlow<Int?>(null)
-    val playingIndex = playingIndex_.asStateFlow()
+    private val playingPostId_ = MutableStateFlow<String?>(null)
+    val playingPostId = playingPostId_.asStateFlow()
     private val usersList_ = MutableStateFlow<Result<List<User>>>(Result.Loading())
     val usersList = usersList_.asStateFlow()
     val user = FirebaseAuth.getInstance().currentUser
@@ -95,16 +95,16 @@ class SearchScreenViewModel(private val networkObserver: networkObserver , priva
         }
     }
 
-    fun playVideo(index : Int , videoPost : PostDTO){
-        playingIndex_.value = index
-        val mediaItem = MediaItem.fromUri(videoPost.videoUrl)
+    fun playVideo(postId : String){
+       playingPostId_.value = postId
+        val mediaItem = MediaItem.fromUri(postId)
         exoplayer.setMediaItem(mediaItem)
         exoplayer.prepare()
         exoplayer.playWhenReady = true
     }
     fun pause(){
         exoplayer.playWhenReady = false
-        playingIndex_.value = null
+       playingPostId_.value = null
     }
 
     override fun onCleared(){

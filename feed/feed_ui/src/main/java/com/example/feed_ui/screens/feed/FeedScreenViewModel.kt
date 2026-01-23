@@ -25,8 +25,8 @@ class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val n
     val feedData = feedData_.asStateFlow()
     val user = FirebaseAuth.getInstance().currentUser
     val exoplayer = player.createExoplayer(false)
-    private val playingIndex_ = MutableStateFlow<Int?>(null)
-    val playingIndex = playingIndex_.asStateFlow()
+    private val playingPostId_ = MutableStateFlow<String?>(null)
+    val playingPostId = playingPostId_.asStateFlow()
     init {
         getNetworkStatus()
        loadNextWithToken()
@@ -49,7 +49,7 @@ class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val n
             loadNext(it)
         }
     }
-   private fun loadNext(token: String) {
+   private fun loadNext(token: String){
             if (feedData_.value.isLoading) return
             feedData_.value = feedData_.value.copy(isLoading = true)
             viewModelScope.launch {
@@ -72,9 +72,9 @@ class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val n
             }
             }
     }
-    fun playVideo(index : Int , videoPost : PostDTO){
-        playingIndex_.value = index
-        val mediaItem = MediaItem.fromUri(videoPost.videoUrl)
+    fun playVideo(postId : String){
+        playingPostId_.value = postId
+        val mediaItem = MediaItem.fromUri(feedData_.value.feedDto.posts.first{ it.postId == postId }.videoUrl)
         exoplayer.setMediaItem(mediaItem)
         exoplayer.prepare()
         exoplayer.playWhenReady = true
@@ -93,7 +93,7 @@ class FeedScreenViewModel(private val loadFeedData: loadFeedData , private val n
 
     fun pause(){
         exoplayer.playWhenReady = false
-        playingIndex_.value = null
+        playingPostId_.value = null
     }
 
     override fun onCleared() {

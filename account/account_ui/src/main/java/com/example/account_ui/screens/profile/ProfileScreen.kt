@@ -26,6 +26,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,10 +59,12 @@ import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Post
 import com.example.utils.dataModels.Result
 import com.example.utils.dataModels.User
+import com.example.utils.dtos.UserDTO
 import org.koin.androidx.scope.ActivityScopeArchetype
 
 @Composable
-fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewModel, feedViewModel: UserFeedViewModel, userId : String){
+fun UserProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewModel, feedViewModel: UserFeedViewModel, userId : String ,
+                   onUserUploads : () -> Unit){
     var colorMode by remember {
         mutableStateOf(Color.Unspecified)
     }
@@ -80,7 +83,7 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
 
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val isUser = userId == "user"
+    val isUser = userId == "user" || userId == viewModel.auth.currentUser?.uid!!
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) {
@@ -106,6 +109,7 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
             }
         }
     }
+
     val user by viewModel.user
     if (!networkStatus && user !is Result.Success){
       NoInternet()
@@ -113,7 +117,10 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
     else {
         when (user) {
             is Result.Success -> {
-                val userData = (user as Result.Success<User>).data
+                val userData = (user as Result.Success<UserDTO>).data
+                var isFollowed by remember {
+                    mutableStateOf(userData.isFollowed)
+                }
                 if (showDialog.value){
                     DetailsDialog(user = userData , onDismiss = {
                         showDialog.value = false
@@ -122,9 +129,37 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
                         showDialog.value = false
                     }
                 }
-                Profile(modifier, userData, networkStatus, {
-                    if (isUser) launcher.launch("image/*")
-                }, context , colorMode , feedViewModel  , isUser , showDialog)
+                PullToRefreshBox(isRefreshing = false , onRefresh = {
+                    viewModel.reload()
+                    viewModel.getUser(userData.uid)
+                    feedViewModel.getPosts(userData.uid)
+                }) {
+                    UserFeed(
+                        content = {
+                            Profile(modifier, userData, networkStatus, {
+                                if (isUser) launcher.launch("image/*")
+                            }, onUserUploads, {
+                                viewModel.changeFollowStatus(
+                                    status = !isFollowed,
+                                    followeeId = userData.uid,
+                                    onSucess = {
+                                        isFollowed = !isFollowed
+                                    }) {
+                                    Toast.makeText(
+                                        context,
+                                        "Something went wrong",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }, isFollowed, context, colorMode, isUser, showDialog)
+                        },
+                        viewModel = feedViewModel,
+                        uid = userData.uid,
+                        userName = userData.name,
+                        userProfile = userData.profilePicture,
+                        networkStatus = networkStatus
+                    )
+                }
             }
 
             is Result.Loading -> {
@@ -151,15 +186,19 @@ fun ProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewMo
 @Composable
 private fun Profile(
     modifier: Modifier,
-    userData: User = User(),
+    userData: UserDTO,
     networkStatus: Boolean = true,
     onImagePress : () -> Unit,
+    onUserUploads : () -> Unit,
+    onFollowStatusChange : () -> Unit ,
+    isFollowed : Boolean ,
     context: Context = LocalContext.current,
-    colorMode : Color , viewModel: UserFeedViewModel , isUser : Boolean , showDialog : MutableState<Boolean>
+    colorMode : Color , isUser : Boolean , showDialog : MutableState<Boolean>
 ) {
     Column(
         modifier = modifier
-            .fillMaxSize().padding(6.dp)
+            .fillMaxSize()
+            .padding(6.dp)
     ) {
             Column {
                 Row(
@@ -171,7 +210,8 @@ private fun Profile(
                     model = userData.profilePicture,
                     contentDescription = "profileImage",
                     modifier = Modifier
-                        .size(100.dp).clip(shape = RoundedCornerShape(25.dp))
+                        .size(100.dp)
+                        .clip(shape = RoundedCornerShape(25.dp))
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onLongPress = {
@@ -179,7 +219,7 @@ private fun Profile(
                                 },
                                 onPress = {
                                     if (networkStatus) {
-                                            onImagePress()
+                                        onImagePress()
                                     } else {
                                         Toast.makeText(
                                             context,
@@ -222,17 +262,16 @@ private fun Profile(
                     text = "Your Uploads",
                     appMode = colorMode
                 ) {
+                    onUserUploads()
                 }
             }
         }
         else{
-            AppButton(text = "Follow", appMode = colorMode) {
-
+            AppButton(text =if (isFollowed) "Unfollow" else "Follow", appMode = colorMode) {
+              onFollowStatusChange()
             }
         }
-        UserFeed(
-            viewModel = viewModel  , userProfile = userData.profilePicture , userName = userData.name
-        )
+
     }
 }
 

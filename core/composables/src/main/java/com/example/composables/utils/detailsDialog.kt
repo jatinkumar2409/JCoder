@@ -30,9 +30,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.composables.AppTheme.primaryColor
 import com.example.utils.dataModels.User
+import com.example.utils.dtos.UserDTO
 
 @Composable
-fun DetailsDialog(user: User, onDismiss: () -> Unit , onSave : (name : String? , bio : String?) -> Unit){
+fun DetailsDialog(user: UserDTO, onDismiss: () -> Unit , onSave : (name : String? , bio : String?) -> Unit){
     var name by rememberSaveable {
         mutableStateOf(user.name)
     }
@@ -87,9 +88,4 @@ fun DetailsDialog(user: User, onDismiss: () -> Unit , onSave : (name : String? ,
             }
         }
     }
-}
-@Preview(showBackground = true)
-@Composable
-fun PreviewDialog() {
-    DetailsDialog(user = User(name = "Jatin Kumar" , bio = "Hello this is me") , onDismiss = {}){a , b ->}
 }

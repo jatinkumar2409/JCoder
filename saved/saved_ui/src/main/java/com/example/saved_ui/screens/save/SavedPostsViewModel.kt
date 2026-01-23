@@ -24,8 +24,8 @@ class SavedPostsViewModel(private val networkObserver: networkObserver ,
     private val savedPosts_ = MutableStateFlow(SavedPostsObject())
     val savedPosts = savedPosts_.asStateFlow()
     val player = exoplayerInstance.createExoplayer(false)
-    private val playingIndex_ = MutableStateFlow<Int?>(null)
-    val playingIndex = playingIndex_.asStateFlow()
+    private val playingPostId_ = MutableStateFlow<String?>(null)
+    val playingPostId = playingPostId_.asStateFlow()
     init {
         observeNetworkStatus()
         loadSavedPosts()
@@ -45,6 +45,7 @@ class SavedPostsViewModel(private val networkObserver: networkObserver ,
     }
     private var page = 0
     private fun loadSavedPosts_(token : String){
+        if (savedPosts_.value.isLoading) return
         savedPosts_.value = savedPosts_.value.copy(isLoading = true)
         viewModelScope.launch {
             try {
@@ -63,9 +64,9 @@ class SavedPostsViewModel(private val networkObserver: networkObserver ,
             loadSavedPosts_(it)
         }
     }
-    fun playVideo(index : Int , videoPost : PostDTO){
-        playingIndex_.value = index
-        val mediaItem = MediaItem.fromUri(videoPost.videoUrl)
+    fun playVideo(postId : String){
+        playingPostId_.value = postId
+        val mediaItem = MediaItem.fromUri(savedPosts_.value.posts.first{ it.postId == postId }.videoUrl)
         player.setMediaItem(mediaItem)
         player.prepare()
         player.playWhenReady = true
@@ -73,7 +74,7 @@ class SavedPostsViewModel(private val networkObserver: networkObserver ,
 
     fun pause(){
         player.playWhenReady = false
-        playingIndex_.value = null
+            playingPostId_.value = null
     }
 
     fun saveOrUnsavePost(status : Boolean , postId : String , onSuccess : () -> Unit , onFailure : () -> Unit){

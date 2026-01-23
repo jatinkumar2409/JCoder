@@ -54,4 +54,5 @@ dependencies {
     implementation(libs.media3.compose)
     implementation(libs.media3.transformer)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.datastore.preference)
 }

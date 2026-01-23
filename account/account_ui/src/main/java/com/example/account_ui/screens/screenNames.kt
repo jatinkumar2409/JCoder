@@ -1,0 +1,10 @@
+package com.example.account_ui.screens
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+@Serializable
+object UserProfileScreen : NavKey
+
+@Serializable
+object UserUploadsScreen : NavKey

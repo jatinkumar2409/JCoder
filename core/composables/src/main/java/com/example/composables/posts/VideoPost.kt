@@ -1,7 +1,9 @@
 package com.example.composables.posts
 
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,7 +62,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.size.Size
 import com.example.composables.AppTheme.primaryColor
+import com.example.utils.generic.toLocalTime
 import kotlin.Boolean
 import kotlin.String
 import kotlin.Unit
@@ -68,12 +76,12 @@ import kotlin.Unit
 )
 @Composable
 fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProfile = "" ,
-    userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgds" , videoUrl = "") , onProfileClick : (String) -> Unit , exoplayer : ExoPlayer? , isUser : Boolean = false , onSaveClick : (status : Boolean , postId : String) -> Unit ,onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit) {
+    userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgds" , videoUrl = "") , onDelete : (String) -> Unit = {}  , isHome : Boolean = false, onProfileClick : (String) -> Unit , exoplayer : ExoPlayer? , isUser : Boolean = false , onSaveClick : (status : Boolean , postId : String) -> Unit ,onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    var isMuted by remember { mutableStateOf(false) }
     var isLiked by rememberSaveable {
         mutableStateOf(videoPost.isLikedByUser)
     }
+    Log.d("tag1212" , "video url is ${videoPost.videoUrl}")
     var isSaved by rememberSaveable {
         mutableStateOf(videoPost.isSaved)
     }
@@ -87,22 +95,22 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
                     placeholder = ColorPainter(Color.Blue), error = ColorPainter(Color.Red),
                     modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable{
                         onProfileClick(videoPost.userId)
-                    }
+                    } , contentScale = ContentScale.Crop
                 )
                 Text(text = videoPost.userName, fontSize = 18.sp, modifier = Modifier.padding(3.dp).clickable{
                     onProfileClick(videoPost.userId)
                 })
             }
             Row{
-                if(!isUser) {
-                    Button(onClick = {},
-                        colors = ButtonDefaults.buttonColors(containerColor = primaryColor)) {
-                        Text(text = "Follow")
+                IconButton(onClick = {
+                    if (isHome){
+                        onDelete(videoPost.postId)
                     }
-                }
-                IconButton(onClick = {}) {
+                }) {
                     if(isUser){
-                        Icon(imageVector = Icons.Default.Delete , contentDescription = "Delete")
+                        if(isHome) {
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete")
+                        }
                     }
                     else{
                         Icon(imageVector = Icons.Default.Flag , contentDescription = "Report")
@@ -110,6 +118,11 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
                     }
                 }
             }
+        }
+
+        var isMuted by remember { mutableStateOf(false) }
+        LaunchedEffect(exoplayer) {
+            isMuted = exoplayer?.volume == 0f
         }
         Spacer(modifier = Modifier.height(2.dp))
         Box(modifier = Modifier.fillMaxWidth().heightIn(max = height * 0.6f)){
@@ -124,7 +137,6 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
                         playerView.player = exoplayer
                     }
                 }, modifier = Modifier.fillMaxSize())
-
             IconButton(onClick = {
                 isMuted = !isMuted
                 if(isMuted){
@@ -139,12 +151,19 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
            }
         }
          Spacer(modifier = Modifier.height(4.dp))
-        Text(text = videoPost.caption , fontSize = 18.sp , overflow = TextOverflow.Ellipsis , modifier = Modifier.clickable{
-            expanded = !expanded
-        }.animateContentSize().padding(2.dp) , maxLines = if(expanded) Int.MAX_VALUE else 2
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = videoPost.caption,
+            fontSize = 18.sp,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clickable {
+                expanded = !expanded
+            }.animateContentSize().padding(2.dp),
+            maxLines = if (expanded) Int.MAX_VALUE else 2
         )
+    }
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text(text = "${videoPost.likes} likes" , fontWeight = FontWeight.SemiBold)
+            Text(text = "${videoPost.likes} likes • ${videoPost.whenUploaded.toLocalTime()}" , fontWeight = FontWeight.SemiBold)
         }
         Row(modifier = Modifier.fillMaxWidth() , horizontalArrangement = Arrangement.SpaceAround) {
             IconButton(onClick = {
@@ -158,9 +177,6 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
             }){
                 Icon(imageVector = Icons.Outlined.ModeComment , contentDescription = "Comment" , tint = primaryColor)
             }
-            IconButton(onClick = {}){
-                Icon(imageVector = Icons.Outlined.Share , contentDescription = "Share" , tint = primaryColor)
-            }
             IconButton(onClick = {
                 isSaved = !isSaved
                 onSaveClick(isSaved , videoPost.postId)
@@ -169,7 +185,6 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
             }
         }
     }
-
 
 data class VideoPostForUi(
     val postId : String,
