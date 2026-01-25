@@ -34,25 +34,18 @@ import com.example.composables.posts.VideoPostForUi
 import com.example.composables.utils.BinaryDialog
 import com.example.composables.utils.CommentBottomSheet
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Like
 import com.example.utils.dataModels.Result
 import com.example.utils.dtos.FeedDTO
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
-fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentViewModel , onBack : () -> Unit , onProfileClick : (String) -> Unit){
+fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentViewModel , onBack : () -> Unit , navigateToReport : (String , String , String) -> Unit , onProfileClick : (String) -> Unit){
     var showBottomSheet by remember {
         mutableStateOf(false)
     }
     val commentsList = likeViewModel.commentsList
     val isCommentsLoading by likeViewModel.isCommentsLoading
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val playingPostId by viewModel.playingPostId.collectAsStateWithLifecycle()
     val feedData by viewModel.feedData.collectAsStateWithLifecycle()
@@ -80,6 +73,7 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
                    showDialog = false
                }
             else{
+                  navigateToReport(dialogState?.commentId!! , "comment" , user?.uid!!)
                    dialogState = null
                    showDialog = false
                }
@@ -137,7 +131,6 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
     else {
         FeedList(
             isLoading = feedData.isLoading,
-            appMode = colorMode,
             posts = posts,
             exoplayer = viewModel.exoplayer,
             lazyListState = listState,
@@ -151,6 +144,9 @@ fun FeedScreen(viewModel: FeedScreenViewModel,likeViewModel : LikeAndCommentView
            }){
                Toast.makeText(context, "Changes Failed", Toast.LENGTH_SHORT).show()
            }
+            },
+            onReport = { contentId , contentType ->
+                navigateToReport(contentId , contentType , user.uid)
             },
             onCommentClick = { it ->
                 showBottomSheet = true

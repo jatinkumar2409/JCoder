@@ -1,5 +1,6 @@
 package com.example.account_ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,13 +21,16 @@ import org.koin.androidx.compose.koinViewModel
 
 
 @Composable
-fun UserProfileBackStack(userId : String , padding : PaddingValues = PaddingValues()){
+fun UserProfileBackStack(userId : String , padding : PaddingValues = PaddingValues() , isComingFromHome : Boolean = false ,  onBack : () -> Unit = {} , navigateToReport : (String , String , String) -> Unit){
+    BackHandler(isComingFromHome){
+        onBack()
+    }
     val userProfileBackStack = rememberNavBackStack(UserProfileScreen)
     NavDisplay(modifier = Modifier.fillMaxSize().padding(padding), backStack = userProfileBackStack , entryProvider = entryProvider {
         entry<UserProfileScreen> {
             val viewModel = koinViewModel<ProfileScreenViewModel>()
             val feedViewModel = koinViewModel<UserFeedViewModel>()
-            UserProfileScreen(viewModel = viewModel , feedViewModel = feedViewModel , userId = userId){
+            UserProfileScreen(viewModel = viewModel , feedViewModel = feedViewModel , userId = userId , navigateToReport = navigateToReport){
                 userProfileBackStack.add(UserUploadsScreen)
             }
     }

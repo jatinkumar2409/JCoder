@@ -24,8 +24,8 @@ import com.example.utils.dtos.PostDTO
 fun FeedList(
     content : @Composable () -> Unit = {},
     isLoading : Boolean ,
-    appMode: androidx.compose.ui.graphics.Color,
     isHome : Boolean = false,
+    onReport : (String , String) -> Unit ,
     onDelete : (String) -> Unit = {},
     posts: List<PostDTO>,
     exoplayer: ExoPlayer,
@@ -69,7 +69,7 @@ fun FeedList(
                           userId = item.userId,
                           whenUploaded = item.createdAt,
                           isLikedByUser = item.isLiked
-                      ), isUser = uid == item.userId , appMode = appMode , isHome = isHome , onDelete = onDelete  , onCommentClick = onCommentClick, onLikeClick = onLikeClick , onSaveClick = onSaveClick , onProfileClick = onProfileClick
+                      ), isUser = uid == item.userId , isHome = isHome , onReport = onReport , onDelete = onDelete  , onCommentClick = onCommentClick, onLikeClick = onLikeClick , onSaveClick = onSaveClick , onProfileClick = onProfileClick
                   )
               }
               "image" -> {
@@ -85,7 +85,7 @@ fun FeedList(
                           whenUploaded = item.createdAt,
                           isLikedByUser = item.isLiked,
                           caption = item.caption
-                      ), isUser = uid == item.userId , isHome = isHome , onDelete = onDelete , onCommentClick = onCommentClick, onLikeClick = onLikeClick  , onSaveClick = onSaveClick , onProfileClick = onProfileClick
+                      ), isUser = uid == item.userId , isHome = isHome , onDelete = onDelete , onReport = onReport , onCommentClick = onCommentClick, onLikeClick = onLikeClick  , onSaveClick = onSaveClick , onProfileClick = onProfileClick
                   )
               }
               "video" -> {
@@ -101,7 +101,7 @@ fun FeedList(
                        likes = item.likes,
                        whenUploaded = item.createdAt,
                        isLikedByUser = item.isLiked
-                   ), exoplayer = if (playingPostId == item.postId) exoplayer else null  , isUser = uid ==item.userId  , isHome = isHome , onDelete = onDelete, onCommentClick = onCommentClick  , onSaveClick = onSaveClick , onLikeClick = onLikeClick , onProfileClick = onProfileClick
+                   ), exoplayer = if (playingPostId == item.postId) exoplayer else null  , isUser = uid ==item.userId , onReport = onReport  , isHome = isHome , onDelete = onDelete, onCommentClick = onCommentClick  , onSaveClick = onSaveClick , onLikeClick = onLikeClick , onProfileClick = onProfileClick
                   )
               }
           }

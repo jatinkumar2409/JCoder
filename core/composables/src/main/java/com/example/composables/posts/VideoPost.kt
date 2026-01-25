@@ -76,7 +76,7 @@ import kotlin.Unit
 )
 @Composable
 fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProfile = "" ,
-    userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgds" , videoUrl = "") , onDelete : (String) -> Unit = {}  , isHome : Boolean = false, onProfileClick : (String) -> Unit , exoplayer : ExoPlayer? , isUser : Boolean = false , onSaveClick : (status : Boolean , postId : String) -> Unit ,onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit) {
+    userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdhsgds" , videoUrl = "") , onReport : (String , String) -> Unit , onDelete : (String) -> Unit = {}  , isHome : Boolean = false, onProfileClick : (String) -> Unit , exoplayer : ExoPlayer? , isUser : Boolean = false , onSaveClick : (status : Boolean , postId : String) -> Unit ,onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean , postId : String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     var isLiked by rememberSaveable {
         mutableStateOf(videoPost.isLikedByUser)
@@ -105,6 +105,9 @@ fun VideoPost(videoPost : VideoPostForUi = VideoPostForUi(postId = "" , userProf
                 IconButton(onClick = {
                     if (isHome){
                         onDelete(videoPost.postId)
+                    }
+                    if (!isUser){
+                        onReport(videoPost.postId , "post")
                     }
                 }) {
                     if(isUser){

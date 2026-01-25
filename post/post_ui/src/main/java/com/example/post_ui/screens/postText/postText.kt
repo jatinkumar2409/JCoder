@@ -34,7 +34,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.composables.AppBar.GenericAppBar
 import com.example.composables.utils.AppButton
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.postUtils.PostUploadService
 
 @Composable
@@ -48,20 +47,14 @@ var textWithCode by rememberSaveable() {
     var tags by remember {
         mutableStateOf("")
     }
-    var appMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
     var enabled by rememberSaveable {
         mutableStateOf(true)
-    }
-    getSystemTheme {
-        appMode = it
     }
     val context = LocalContext.current
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     Scaffold(modifier = Modifier
         .fillMaxSize()
-        .background(appMode) , topBar = {
+        , topBar = {
         GenericAppBar {
             onBack()
         }
@@ -128,7 +121,7 @@ var textWithCode by rememberSaveable() {
                     } else {
                         Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()
                     }
-                }, appMode = appMode)
+                })
 
                 Spacer(modifier = Modifier.height(12.dp))
             }

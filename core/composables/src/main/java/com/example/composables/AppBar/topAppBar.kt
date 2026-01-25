@@ -27,7 +27,6 @@ import com.example.composables.AppTheme.black
 import com.example.composables.AppTheme.primaryColor
 import com.example.composables.AppTheme.white
 import com.example.composables.utils.UpdatesIcon
-import com.example.composables.utils.getSystemTheme
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,14 +38,8 @@ fun AppBar(
     onSetting : () -> Unit ,
     onAdd : (Int) -> Unit = {}
 ) {
-   var colorMode by remember {
-       mutableStateOf(Color.Unspecified)
-   }
     var expanded by remember {
         mutableStateOf(false)
-    }
-    getSystemTheme {
-        colorMode = it
     }
     TopAppBar(
         title = {
@@ -78,11 +71,11 @@ fun AppBar(
                 }
 
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorMode,
-            titleContentColor = if (colorMode == white) black else white ,
-           actionIconContentColor = if (colorMode == white) black else white
-        ) ,
+//        colors = TopAppBarDefaults.topAppBarColors(
+//            containerColor = colorMode,
+//            titleContentColor = if (colorMode == white) black else white ,
+//           actionIconContentColor = if (colorMode == white) black else white
+//        ) ,
         modifier = modifier
     )
 }
@@ -90,12 +83,6 @@ fun AppBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GenericAppBar(modifier: Modifier = Modifier ,onBack : () -> Unit) {
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
    TopAppBar(
        title = {
            Text(text = "JCoder")
@@ -109,11 +96,11 @@ fun GenericAppBar(modifier: Modifier = Modifier ,onBack : () -> Unit) {
                Icon(imageVector = Icons.Default.ArrowBackIosNew , contentDescription = "onBack")
            }
        } ,
-       colors = TopAppBarDefaults.topAppBarColors(
-           containerColor = colorMode,
-           titleContentColor = if (colorMode == white) black else white ,
-           navigationIconContentColor = if (colorMode == white) black else white
-       )
+//       colors = TopAppBarDefaults.topAppBarColors(
+//           containerColor = colorMode,
+//           titleContentColor = if (colorMode == white) black else white ,
+//           navigationIconContentColor = if (colorMode == white) black else white
+//       )
    )
 
 

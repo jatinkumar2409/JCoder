@@ -55,7 +55,6 @@ import com.example.composables.utils.BinaryDialog
 import com.example.composables.utils.CommentBottomSheet
 import com.example.composables.utils.LoadingScreen
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Like
 import com.example.utils.dataModels.Result
 import com.example.utils.dataModels.User
@@ -64,7 +63,7 @@ import kotlin.toString
 
 
 @Composable
-fun SearchScreen(modifier: Modifier = Modifier , onBack : () -> Unit , viewModel: SearchScreenViewModel, commentViewModel: CommentViewModel , onUserClick : (String) -> Unit , onProfileClick: (String) -> Unit){
+fun SearchScreen(modifier: Modifier = Modifier , onBack : () -> Unit , viewModel: SearchScreenViewModel, commentViewModel: CommentViewModel , navigateToReport : (String , String , String) -> Unit , onUserClick : (String) -> Unit , onProfileClick: (String) -> Unit){
     var query by rememberSaveable{
         mutableStateOf("")
     }
@@ -103,7 +102,7 @@ fun SearchScreen(modifier: Modifier = Modifier , onBack : () -> Unit , viewModel
             })
         )
       if (isPosts){
-          SearchFeedScreen(commentViewModel, viewModel, query, onProfileClick)
+          SearchFeedScreen(commentViewModel, viewModel, query, navigateToReport , onProfileClick)
       }
         else{
           Row(modifier = Modifier
@@ -146,6 +145,7 @@ private fun SearchFeedScreen(
     commentViewModel: CommentViewModel,
     viewModel: SearchScreenViewModel,
     query: String,
+    navigateToReport : (String , String , String) -> Unit ,
     onProfileClick: (String) -> Unit
 ) {
     var showBottomSheet by remember {
@@ -156,9 +156,7 @@ private fun SearchFeedScreen(
     var colorMode by remember {
         mutableStateOf(Color.Unspecified)
     }
-    getSystemTheme {
-        colorMode = it
-    }
+
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val playingPostId by viewModel.playingPostId.collectAsStateWithLifecycle()
     val feedData by viewModel.feedData.collectAsStateWithLifecycle()
@@ -191,6 +189,7 @@ private fun SearchFeedScreen(
                     dialogState = null
                     showDialog = false
                 } else {
+                    navigateToReport(dialogState?.commentId!! , "comment" , user?.uid!!)
                     dialogState = null
                     showDialog = false
                 }
@@ -264,7 +263,6 @@ private fun SearchFeedScreen(
     else {
         FeedList(
             isLoading = feedData.isLoading,
-            appMode = colorMode,
             posts = posts,
             exoplayer = viewModel.exoplayer,
             lazyListState = listState,
@@ -278,7 +276,11 @@ private fun SearchFeedScreen(
                 commentViewModel.loadComments(it) {
                     Toast.makeText(context, "Failed to load Comments", Toast.LENGTH_SHORT).show()
                 }
-            },
+            }, onReport = {contentId , contentType ->
+                navigateToReport(contentId , contentType , user.uid)
+
+            }
+            ,
             onSaveClick = { status , postId ->
             viewModel.saveOrUnsavePost(postId = postId , status = status , onSuccess = {
                 Toast.makeText(context, "Changes Saved", Toast.LENGTH_SHORT).show()

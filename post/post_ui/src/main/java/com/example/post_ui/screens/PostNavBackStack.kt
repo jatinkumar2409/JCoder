@@ -26,7 +26,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.composables.AppBar.GenericAppBar
 import com.example.composables.AppTheme.white
-import com.example.composables.utils.getSystemTheme
 import com.example.post_ui.screens.player.PlayerScreenViewmodel
 import com.example.post_ui.screens.post.PostScreen
 import com.example.post_ui.screens.postImage.PostImageScreen
@@ -40,16 +39,10 @@ import org.koin.compose.viewmodel.koinViewModel
 fun PostNavBackStack(type : Int, backStack : NavBackStack<NavKey> , onClick : () -> Unit, onBack : () -> Unit){
     Log.d("tag" , "I am in Post Nav back stack")
     val navBackStack = rememberNavBackStack(PostScreens(type))
-    var appMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        appMode = it
-    }
     BackHandler(true) {
         onBack()
     }
-    Scaffold(modifier = Modifier.fillMaxSize().background(appMode) , topBar = {
+    Scaffold(modifier = Modifier.fillMaxSize() , topBar = {
         GenericAppBar {
             onBack()
         }

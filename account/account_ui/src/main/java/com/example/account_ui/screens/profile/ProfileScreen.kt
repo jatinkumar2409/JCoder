@@ -55,7 +55,6 @@ import com.example.composables.posts.VideoPostForUi
 import com.example.composables.utils.AppButton
 import com.example.composables.utils.DetailsDialog
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Post
 import com.example.utils.dataModels.Result
 import com.example.utils.dataModels.User
@@ -63,18 +62,14 @@ import com.example.utils.dtos.UserDTO
 import org.koin.androidx.scope.ActivityScopeArchetype
 
 @Composable
-fun UserProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewModel, feedViewModel: UserFeedViewModel, userId : String ,
+fun UserProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenViewModel , navigateToReport : (String , String , String) -> Unit, feedViewModel: UserFeedViewModel, userId : String ,
                    onUserUploads : () -> Unit){
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
+
     val showDialog = remember {
         mutableStateOf(false)
     }
     val authUser = viewModel.auth.currentUser
-    getSystemTheme {
-        colorMode = it
-    }
+
     LaunchedEffect(userId) {
         if (userId != "user") viewModel.getUser(userId)
         else viewModel.getUser(authUser?.uid!!)
@@ -151,13 +146,14 @@ fun UserProfileScreen(modifier : Modifier = Modifier, viewModel: ProfileScreenVi
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
-                            }, isFollowed, context, colorMode, isUser, showDialog)
+                            }, isFollowed =  isFollowed, context =  context, isUser =  isUser, showDialog =  showDialog)
                         },
+                        navigateToReport = navigateToReport,
                         viewModel = feedViewModel,
                         uid = userData.uid,
                         userName = userData.name,
                         userProfile = userData.profilePicture,
-                        networkStatus = networkStatus
+                        networkStatus = networkStatus ,
                     )
                 }
             }
@@ -193,7 +189,7 @@ private fun Profile(
     onFollowStatusChange : () -> Unit ,
     isFollowed : Boolean ,
     context: Context = LocalContext.current,
-    colorMode : Color , isUser : Boolean , showDialog : MutableState<Boolean>
+   isUser : Boolean , showDialog : MutableState<Boolean>
 ) {
     Column(
         modifier = modifier
@@ -252,22 +248,20 @@ private fun Profile(
             ) {
                 AppButton(
                     modifier = Modifier.weight(0.5f),
-                    text = "Edit Profile",
-                    appMode = colorMode
+                    text = "Edit Profile"
                 ) {
                    showDialog.value = true
                 }
                 AppButton(
                     modifier = Modifier.weight(0.5f),
-                    text = "Your Uploads",
-                    appMode = colorMode
+                    text = "Your Uploads"
                 ) {
                     onUserUploads()
                 }
             }
         }
         else{
-            AppButton(text =if (isFollowed) "Unfollow" else "Follow", appMode = colorMode) {
+            AppButton(text =if (isFollowed) "Unfollow" else "Follow") {
               onFollowStatusChange()
             }
         }

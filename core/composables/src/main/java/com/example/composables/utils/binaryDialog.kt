@@ -30,16 +30,11 @@ import com.example.composables.AppTheme.primaryColor
 
 @Composable
 fun BinaryDialog(text : String , leftText : String , rightText : String , onLeftClick : () -> Unit , onRightClick : () -> Unit , onDismiss : () -> Unit) {
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
+
     Dialog(
         onDismissRequest = onDismiss
     ) {
-        Column(modifier = Modifier.fillMaxWidth().background(colorMode).clip(shape = RoundedCornerShape(6.dp)) , horizontalAlignment = Alignment.CenterHorizontally){
+        Column(modifier = Modifier.fillMaxWidth().clip(shape = RoundedCornerShape(6.dp)) , horizontalAlignment = Alignment.CenterHorizontally){
             Spacer(modifier = Modifier.height(8.dp))
             Text(text , fontSize = 18.sp)
             Row(modifier = Modifier.fillMaxWidth() , horizontalArrangement = Arrangement.SpaceAround) {

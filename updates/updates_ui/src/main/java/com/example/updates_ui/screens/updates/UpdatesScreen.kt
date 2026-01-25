@@ -1,6 +1,7 @@
 package com.example.updates_ui.screens.updates
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,21 +34,14 @@ import com.example.composables.AppBar.GenericAppBar
 import com.example.composables.AppTheme.white
 import com.example.composables.utils.LoadingScreen
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Result
 import com.example.utils.dataModels.Update
 import com.example.utils.generic.toLocalTime
 
 @Composable
 fun UpdatesScreen(viewModel: UpdatesScreenViewModel , navigateToPost : (String) -> Unit , navigateToUser : (String) -> Unit  , onBack : () -> Unit) {
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val updatesState by viewModel.updates.collectAsStateWithLifecycle()
-    getSystemTheme {
-        colorMode = it
-    }
     Scaffold(
         modifier = Modifier.fillMaxSize() , topBar = {
             GenericAppBar {
@@ -84,7 +78,7 @@ fun UpdatesScreen(viewModel: UpdatesScreenViewModel , navigateToPost : (String) 
                                 .padding(ip) , verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             items(items = updates) { item ->
-                                UpdateItem(item, background = colorMode) {
+                                UpdateItem(item) {
                                     if (item.type == "Follow") {
                                         navigateToUser(item.navigationId)
                                     } else {
@@ -108,7 +102,7 @@ fun UpdateItem(update : Update , background : Color = Color.White , onClick : ()
         onClick()
     }) {
         Card(modifier = Modifier.fillMaxWidth() , colors = CardDefaults.cardColors(
-            containerColor = if (background == white) Color.White else Color.DarkGray
+            containerColor = if (isSystemInDarkTheme()) Color.DarkGray else Color.White
         ) , elevation = CardDefaults.cardElevation(8.dp)) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(modifier = Modifier.height(4.dp))

@@ -93,7 +93,7 @@ fun PlayerScreen(uri : String , duration : Long ,onBack : () -> Unit , viewModel
                     viewModel.pausePlayer()
                     viewModel.playerState.value = false
                     onClick(uri)
-                }, appMode = Color.White)
+                })
             }
         }
     }

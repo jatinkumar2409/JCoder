@@ -58,9 +58,8 @@ import coil3.compose.AsyncImage
 import com.example.composables.AppTheme.primaryColor
 import com.example.utils.generic.toLocalTime
 
-@Preview(showBackground = true)
 @Composable
-fun ImagePost(isUser : Boolean = false ,isHome : Boolean = false , onDelete : (String) -> Unit = {} , imagePost : ImagePostForUi = ImagePostForUi(
+fun ImagePost(isUser : Boolean = false ,isHome : Boolean = false , onDelete : (String) -> Unit = {}  , onReport : (contentId : String , contentType : String) -> Unit, imagePost : ImagePostForUi = ImagePostForUi(
     postId = "" , userProfile = "" , userName = "Jatin Kumar" , caption = "This is a sample caption hdhdn sdsds ndsjdjsds dshdh" , imageUrls = listOf("" , "")
 )  , onProfileClick : (String)-> Unit ={} , onCommentClick : (postId : String) -> Unit = {} , onSaveClick : (status : Boolean , postId : String) -> Unit = { a, b ->} , onLikeClick : (status : Boolean , postId : String) -> Unit = {a , b ->}) {
     var isLiked by rememberSaveable {
@@ -91,6 +90,9 @@ fun ImagePost(isUser : Boolean = false ,isHome : Boolean = false , onDelete : (S
                  IconButton(onClick = {
                      if (isHome){
                          onDelete(imagePost.postId)
+                     }
+                     if(!isUser){
+                         onReport(imagePost.postId , "post")
                      }
                  }) {
                      if(isUser){

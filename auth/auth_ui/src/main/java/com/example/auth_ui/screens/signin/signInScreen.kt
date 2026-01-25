@@ -41,24 +41,17 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.composables.AppBar.AppBar
 import com.example.composables.AppBar.GenericAppBar
-import com.example.composables.utils.getSystemTheme
 import com.google.android.gms.common.SignInButton
 import kotlinx.coroutines.launch
 
 @Composable
 fun SignInScreen(viewModel: SignInViewModel , onSucess : () -> Unit){
     val networkStatus by viewModel.networkStatus
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
+
     val signinState by viewModel.signInState
     Scaffold(modifier = Modifier
-        .fillMaxSize()
-        .background(colorMode) , topBar = {
-        GenericAppBar(){}
+        .fillMaxSize(), topBar = {
+        GenericAppBar {  }
     }) { ip ->
         if(!signinState){
             LinearProgressIndicator(modifier = Modifier

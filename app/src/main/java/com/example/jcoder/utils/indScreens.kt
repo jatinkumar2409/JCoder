@@ -12,3 +12,6 @@ import kotlinx.serialization.Serializable
 
      @Serializable
     object UpdatesScreen : NavKey
+
+   @Serializable
+   data class ReportScreen(val contentType : String , val contentId : String , val reportedBy : String) : NavKey

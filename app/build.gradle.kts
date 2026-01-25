@@ -104,6 +104,8 @@ dependencies {
     implementation(project(":updates:updates_ui"))
     implementation(project(":updates:updates_data"))
     implementation(project(":updates:updates_domain"))
+    implementation(project(":reports:reports_ui"))
+    implementation(project(":reports:reports_data"))
+    implementation(project(":reports:reports_domain"))
     implementation("com.google.android.gms:play-services-identity:17.0.1")
-
 }

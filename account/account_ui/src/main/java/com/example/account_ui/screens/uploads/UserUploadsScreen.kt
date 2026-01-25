@@ -1,5 +1,6 @@
 package com.example.account_ui.screens.uploads
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,6 @@ import com.example.composables.AppTheme.black
 import com.example.composables.AppTheme.white
 import com.example.composables.utils.LoadingScreen
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Post
 import com.example.utils.dataModels.Result
 import com.example.utils.generic.toLocalTime
@@ -45,11 +45,6 @@ import com.example.utils.generic.toLocalTime
 @Composable
 fun UserUploadsScreen(viewModel: UserUploadsViewModel) {
     val userUploads by viewModel.userUploads.collectAsStateWithLifecycle()
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme { colorMode = it
-    }
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
 
     if (!networkStatus && userUploads !is Result.Success){
@@ -77,7 +72,7 @@ fun UserUploadsScreen(viewModel: UserUploadsViewModel) {
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(items = posts) { item ->
-                            UserPost(post = item, colorMode = colorMode)
+                            UserPost(post = item)
                         }
                     }
 
@@ -91,7 +86,7 @@ fun UserUploadsScreen(viewModel: UserUploadsViewModel) {
 @Preview(showBackground = true)
 @Composable
 fun UserPost(post : Post = Post(contentType = "image" ,
-    caption = "this is the test caption" , status = "private") , colorMode : Color = white
+    caption = "this is the test caption" , status = "private")
 ){
     val icon = when (post.contentType) {
         "image" -> Icons.Default.Image
@@ -99,7 +94,7 @@ fun UserPost(post : Post = Post(contentType = "image" ,
         else -> Icons.Default.Code
     }
     Card(
-        modifier = Modifier.fillMaxWidth() , colors = CardDefaults.cardColors(containerColor = if (colorMode == black) Color.DarkGray else Color.White) ,
+        modifier = Modifier.fillMaxWidth() , colors = CardDefaults.cardColors(containerColor = if (isSystemInDarkTheme()) Color.DarkGray else Color.White) ,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth() , verticalAlignment = Alignment.CenterVertically , horizontalArrangement = Arrangement.spacedBy(4.dp)) {

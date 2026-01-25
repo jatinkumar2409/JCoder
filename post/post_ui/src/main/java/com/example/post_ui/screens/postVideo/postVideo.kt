@@ -41,7 +41,6 @@ import coil3.request.ImageRequest
 import coil3.size.Size
 import com.example.composables.AppBar.GenericAppBar
 import com.example.composables.utils.AppButton
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.postUtils.PostUploadService
 
 @Composable
@@ -54,13 +53,7 @@ fun PostVideoScreen(
     if (uri.isEmpty()) {
         onBack()
     }
-    var appMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        appMode = it
-    }
-    Scaffold(modifier = Modifier.fillMaxSize().background(appMode), topBar = {
+    Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
         GenericAppBar {
             onBack()
         }
@@ -171,7 +164,7 @@ fun PostVideoScreen(
                 } else {
                     Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()
                 }
-            }, appMode = appMode)
+            })
             Spacer(modifier = Modifier.height(12.dp))
         }
     }

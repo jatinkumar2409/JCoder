@@ -24,17 +24,13 @@ import com.example.composables.feed.FeedList
 import com.example.composables.utils.BinaryDialog
 import com.example.composables.utils.CommentBottomSheet
 import com.example.composables.utils.LoadingScreen
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Like
-import com.example.utils.dataModels.Post
-import com.example.utils.dataModels.Result
-import com.example.utils.dtos.PostDTO
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun UserFeed(
     content : @Composable () -> Unit ,
-    viewModel: UserFeedViewModel, uid : String , userName : String , userProfile : String , networkStatus : Boolean) {
+    viewModel: UserFeedViewModel, uid : String , userName : String , userProfile : String  , navigateToReport : (String , String , String) -> Unit, networkStatus : Boolean) {
     var showBottomSheet by remember {
         mutableStateOf(false)
     }
@@ -42,12 +38,6 @@ fun UserFeed(
     val isCommentsLoading by viewModel.isCommentsLoading
     LaunchedEffect(Unit) {
         viewModel.getPosts(uid)
-    }
-    var colorMode by remember {
-        mutableStateOf(androidx.compose.ui.graphics.Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
     }
     val player = viewModel.player
     val posts by viewModel.posts.collectAsStateWithLifecycle()
@@ -96,6 +86,7 @@ fun UserFeed(
                         dialogState = null
                         showDialog = false
                     } else {
+                        navigateToReport(dialogState?.commentId!! , "comment", user?.uid!!)
                         dialogState = null
                         showDialog = false
                     }
@@ -184,7 +175,6 @@ fun UserFeed(
         FeedList(
             isLoading = posts.isLoading,
             content = content,
-            appMode = colorMode,
             posts = posts.posts.map {
                 it.copy(userName = userName, userProfile = userProfile)
             },
@@ -213,7 +203,10 @@ fun UserFeed(
                     Toast.makeText(context, "Failed to load Comments", Toast.LENGTH_SHORT).show()
                 }
             },
-            onProfileClick = { }
+            onProfileClick = { } ,
+            onReport = { contentId , contentType ->
+                navigateToReport(contentId , contentType , user?.uid!!)
+            }
             ,
             onDelete = {
              showDeleteDialog = true

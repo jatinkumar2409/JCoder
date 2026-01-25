@@ -41,7 +41,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.composables.AppBar.GenericAppBar
 import com.example.composables.utils.AppButton
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.postUtils.PostUploadService
 
 
@@ -56,16 +55,11 @@ fun PostImageScreen(
     if(imageUris.size > 8){
         onImageLimitBack()
     }
-    var appMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        appMode = it
-    }
+
     if(imageUris.isEmpty()){
         onBack()
     }
-    Scaffold(modifier = Modifier.fillMaxSize().background(appMode) , topBar = {
+    Scaffold(modifier = Modifier.fillMaxSize() , topBar = {
         GenericAppBar {
             onBack()
         }
@@ -180,7 +174,7 @@ fun PostImageScreen(
                 } else {
                     Toast.makeText(context, "Connect to internet", Toast.LENGTH_SHORT).show()
                 }
-            }, appMode = appMode)
+            })
             Spacer(modifier = Modifier.height(12.dp))
 
         }

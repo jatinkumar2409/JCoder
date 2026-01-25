@@ -40,7 +40,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.account_ui.screens.UserProfileBackStack
 import com.example.composables.AppBar.AppBar
-import com.example.composables.utils.getSystemTheme
 import com.example.feed_ui.screens.feed.FeedScreen
 import com.example.feed_ui.screens.feed.FeedScreenViewModel
 import com.example.feed_ui.screens.feed.LikeAndCommentViewModel
@@ -55,8 +54,8 @@ import com.example.utils.updatesState.updatesState
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {} , backStack : NavBackStack<NavKey> , onSetting : () -> Unit , onUpdates : () -> Unit) {
-    val bottomScreenState by viewmodel.bottomNavState
+fun BottomNavScreen(bottomNavViewModel: BottomNavViewModel, onPost : (Int) -> Unit = {}, backStack : NavBackStack<NavKey>, navigateToReport : (String, String, String) -> Unit, onSetting : () -> Unit, onUpdates : () -> Unit) {
+    val bottomScreenState by bottomNavViewModel.bottomNavState
     val bottomNavBackStack = rememberNavBackStack(bottomScreenState)
 
     val hasUnread by remember(updatesState.hasUnread) {
@@ -64,14 +63,7 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
     }
     Log.d("tag1213" ,"hasUnread is $hasUnread")
 
-  var colorMode by remember {
-      mutableStateOf(Color.Unspecified)
-  }
     val context = LocalContext.current
-    getSystemTheme {
-        Log.d("tag1" ,"i am triggering")
-        colorMode = it
-    }
   val screens = listOf(
       BottomNavScreen(screen = BottomNavScreens.FeedScreen , unselectedIcon = Icons.Outlined.Home , selectedIcon = Icons.Filled.Home ) ,
       BottomNavScreen(screen = BottomNavScreens.SearchScreen , unselectedIcon = Icons.Outlined.Search , selectedIcon = Icons.Filled.Search) ,
@@ -90,7 +82,7 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
                  selected = bottomScreenState == it.screen ,
   onClick = {
       bottomNavBackStack.add(it.screen)
-       viewmodel.changeBottomNavState(it.screen)
+       bottomNavViewModel.changeBottomNavState(it.screen)
       Log.d("tag" , bottomNavBackStack.joinToString(" ,"))
   } ,
                  icon = {
@@ -102,7 +94,7 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
         }
     }) { ip ->
         NavDisplay(
-            modifier = Modifier.fillMaxSize().background(colorMode).padding(ip).clip(shape = RoundedCornerShape(16.dp)),
+            modifier = Modifier.fillMaxSize().padding(ip).clip(shape = RoundedCornerShape(16.dp)),
             backStack = bottomNavBackStack ,
             entryProvider = entryProvider {
                 entry<BottomNavScreens.FeedScreen> {
@@ -110,7 +102,7 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
                     val feedViewModel = koinViewModel<LikeAndCommentViewModel>()
                     FeedScreen(viewModel = viewmodel , likeViewModel = feedViewModel , onBack = {
                         (context as? Activity)?.finish()
-                    }){
+                    } , navigateToReport = navigateToReport){
                         backStack.add(BottomNavScreens.ProfileScreen(it))
                     }
                 }
@@ -118,25 +110,38 @@ fun BottomNavScreen(viewmodel : BottomNavViewModel , onPost : (Int) -> Unit = {}
                 entry<BottomNavScreens.SearchScreen> {
                     val viewmodel = koinViewModel<SearchScreenViewModel>()
                     val commentViewModel = koinViewModel<CommentViewModel>()
-                    SearchScreen(viewModel = viewmodel , commentViewModel = commentViewModel , onBack = {} , onUserClick = {
+                    SearchScreen(viewModel = viewmodel , commentViewModel = commentViewModel , onBack = {
+                        bottomNavBackStack.clear()
+                        bottomNavViewModel.changeBottomNavState(BottomNavScreens.FeedScreen)
+                        bottomNavBackStack.add(BottomNavScreens.FeedScreen)
+                    } , onUserClick = {
                         backStack.add(BottomNavScreens.ProfileScreen(it))
-                    }){it ->
+                    } , navigateToReport = navigateToReport){it ->
                         backStack.add(BottomNavScreens.ProfileScreen(it))
                     }
                 }
                 entry<BottomNavScreens.SavePostsScreen> {
                     val viewModel = koinViewModel<SavedPostsViewModel>()
                     val savedViewModel = koinViewModel<SavedScreenViewModel>()
-                    SavedPostsScreen(viewModel = viewModel , savedViewModel = savedViewModel){
+                    SavedPostsScreen(viewModel = viewModel , savedViewModel = savedViewModel , navigateToReport = navigateToReport , onProfileClick = {
                         backStack.add(BottomNavScreens.ProfileScreen(it))
+                    }){
+                        bottomNavBackStack.clear()
+                        bottomNavBackStack.add(BottomNavScreens.FeedScreen)
+                        bottomNavViewModel.changeBottomNavState(BottomNavScreens.FeedScreen)
                     }
                 }
                 entry<BottomNavScreens.ProfileScreen> { key ->
-                    UserProfileBackStack(key.userId)
+                    UserProfileBackStack(key.userId , navigateToReport = navigateToReport , isComingFromHome = true , onBack = {
+                        bottomNavBackStack.clear()
+                        bottomNavBackStack.add(BottomNavScreens.FeedScreen)
+                        bottomNavViewModel.changeBottomNavState(BottomNavScreens.FeedScreen)
+                    })
+
                 }
             } , entryDecorators = listOf(
-                rememberViewModelStoreNavEntryDecorator() ,
-                rememberSaveableStateHolderNavEntryDecorator()
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
             )
         )
     }

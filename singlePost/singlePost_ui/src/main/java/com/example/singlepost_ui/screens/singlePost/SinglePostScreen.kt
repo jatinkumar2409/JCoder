@@ -31,13 +31,12 @@ import com.example.composables.utils.BinaryDialog
 import com.example.composables.utils.CommentBottomSheet
 import com.example.composables.utils.LoadingScreen
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Like
 import kotlin.toString
 
 
 @Composable
-fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfileClick : (String) -> Unit , onBack : () -> Unit) {
+fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, navigateToReport : (String , String , String) -> Unit ,onProfileClick : (String) -> Unit , onBack : () -> Unit) {
     var showDialog by remember {
         mutableStateOf(false)
     }
@@ -46,12 +45,6 @@ fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfile
     }
     val commentsList = viewModel.commentsList
     val isCommentsLoading by viewModel.isCommentsLoading
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
     val post by viewModel.post.collectAsStateWithLifecycle()
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val user = viewModel.user
@@ -80,6 +73,7 @@ fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfile
                     dialogState = null
                     showDialog = false
                 } else {
+                    navigateToReport(dialogState?.commentId!! , "comment", user?.uid!!)
                     dialogState = null
                     showDialog = false
                 }
@@ -147,7 +141,7 @@ fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfile
             }
         }
         else if(post.post != null){
-            Column(modifier = Modifier.fillMaxSize().padding(ip).background(colorMode)) {
+            Column(modifier = Modifier.fillMaxSize().padding(ip)) {
                 val userPost = post.post!!
                 when (userPost.contentType) {
                     "image" -> ImagePost(
@@ -177,6 +171,9 @@ fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfile
                             }){
                                 Toast.makeText(context, "Changes Failed", Toast.LENGTH_SHORT).show()
                             }
+                        },
+                        onReport = { contentId , contentType ->
+                            navigateToReport(contentId , contentType , user.uid)
                         },
                         onCommentClick = { it ->
                             showBottomSheet = true
@@ -214,6 +211,9 @@ fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfile
                                 Toast.makeText(context, "Changes Failed", Toast.LENGTH_SHORT).show()
                             }
                         },
+                        onReport = { contentId , contentType ->
+                            navigateToReport(contentId , contentType , user.uid)
+                        },
                         onCommentClick = { it ->
                             showBottomSheet = true
                             currentPost = it
@@ -241,6 +241,9 @@ fun SinglePostScreen(postId : String , viewModel: SinglePostViewModel, onProfile
                                 status,
                                 Like(postId = postId, userId = user.uid)
                             )
+                        },
+                        onReport = { contentId , contentType ->
+                            navigateToReport(contentId , contentType , user.uid)
                         },
                         onSaveClick = { status, postId ->
                             viewModel.saveOrUnsavePost(postId = postId , status = status , onSuccess = {

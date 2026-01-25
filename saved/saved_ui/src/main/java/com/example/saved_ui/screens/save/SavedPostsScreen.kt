@@ -2,6 +2,7 @@ package com.example.saved_ui.screens.save
 
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,18 +27,14 @@ import com.example.composables.utils.BinaryDialog
 import com.example.composables.utils.CommentBottomSheet
 import com.example.composables.utils.LoadingScreen
 import com.example.composables.utils.NoInternet
-import com.example.composables.utils.getSystemTheme
 import com.example.utils.dataModels.Like
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.toString
 
 @Composable
-fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewModel ,savedViewModel : SavedScreenViewModel ,onProfileClick : (String) -> Unit){
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
+fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewModel ,savedViewModel : SavedScreenViewModel , navigateToReport : (String , String , String) -> Unit ,onProfileClick : (String) -> Unit , onBack : () -> Unit){
+    BackHandler(true){
+        onBack()
     }
     var showBottomSheet by remember {
         mutableStateOf(false)
@@ -72,6 +69,7 @@ fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewMod
                 showDialog = false
             }
             else{
+                navigateToReport(dialogState?.commentId!! , "comment" , user?.uid!!)
                 dialogState = null
                 showDialog = false
             }
@@ -128,11 +126,13 @@ fun SavedPostsScreen(modifier: Modifier = Modifier ,viewModel: SavedPostsViewMod
             Column(modifier = Modifier.fillMaxSize()) {
                 FeedList(
                     isLoading = savedPosts.isLoading,
-                    appMode = colorMode,
                     posts = savedPosts.posts,
                     exoplayer = viewModel.player,
                     playingPostId = playingPostId,
                     lazyListState = listState,
+                    onReport = { contentId , contentType ->
+                      navigateToReport(contentId , contentType , user.uid)
+                    },
                     uid = user?.uid!!,
                     onProfileClick = onProfileClick,
                     onCommentClick = { it ->

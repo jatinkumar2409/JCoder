@@ -6,15 +6,18 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.account_ui.screens.UserProfileBackStack
 import com.example.account_ui.screens.profile.ProfileScreenViewModel
@@ -25,6 +28,7 @@ import com.example.composables.AppBar.GenericAppBar
 import com.example.jcoder.bottomNav.BottomNavScreens
 import com.example.jcoder.bottomNav.BottomNavViewModel
 import com.example.jcoder.ui.theme.JCoderTheme
+import com.example.jcoder.utils.ReportScreen
 import com.example.jcoder.utils.SettingsScreen
 import com.example.jcoder.utils.SinglePostScreen
 import com.example.jcoder.utils.UpdatesScreen
@@ -34,16 +38,27 @@ import com.example.post_ui.screens.PostNavBackStack
 import com.example.post_ui.screens.PostScreens
 import com.example.post_ui.screens.player.PlayerScreenViewmodel
 import com.example.post_ui.screens.post.PostScreen
+import com.example.reports_ui.screens.reports.ReportScreenViewModel
+import com.example.reports_ui.screens.reports.ReportsScreen
 import com.example.settings_ui.screens.settings.SettingsScreenViewModel
 import com.example.singlepost_ui.screens.singlePost.SinglePostViewModel
 import com.example.updates_ui.screens.updates.UpdatesScreenViewModel
+import com.example.utils.applyTheme
+import com.example.utils.generic.prefDataStore
 import com.example.utils.notifications.navigateToScreens
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.koin.compose.viewmodel.koinViewModel
 
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val dataStore = prefDataStore(application)
+        runBlocking {
+            val theme = dataStore.theme.first()
+            applyTheme.applyTheme(theme)
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -69,6 +84,7 @@ class MainActivity : ComponentActivity() {
                         entry<SignInScreen> {
                             val viewModel : SignInViewModel = koinViewModel()
                             com.example.auth_ui.screens.signin.SignInScreen(viewModel , onSucess = {
+                                backStack.clear()
                                 backStack.add(BottomNavScreens.BottomScreen)
                             })
                         }
@@ -78,6 +94,8 @@ class MainActivity : ComponentActivity() {
                                 backStack.add(PostScreens(it))
                             } , backStack = backStack , onSetting = {
                                backStack.add(SettingsScreen)
+                            } , navigateToReport = {contentId , contentType , userId ->
+                                backStack.add(ReportScreen(contentId = contentId , contentType = contentType , reportedBy = userId))
                             }){
                                 backStack.add(UpdatesScreen)
                             }
@@ -97,7 +115,10 @@ class MainActivity : ComponentActivity() {
                                    backStack.removeLastOrNull()
                                }
                            }) { ip ->
-                               UserProfileBackStack(userId = key.userId ,padding = ip)
+                               UserProfileBackStack(userId = key.userId ,padding = ip){ contentId , contentType , userId ->
+                                   backStack.add(ReportScreen(contentId = contentId , contentType = contentType , reportedBy = userId))
+                               }
+
                            }
                        }
                         entry<SinglePostScreen>{ key ->
@@ -105,6 +126,8 @@ class MainActivity : ComponentActivity() {
                             val postId = key.postId
                             com.example.singlepost_ui.screens.singlePost.SinglePostScreen(postId = postId , viewModel = viewModel , onProfileClick = {it ->
                                 backStack.add(BottomNavScreens.ProfileScreen(it))
+                            } , navigateToReport = { contentId , contentType , userId ->
+                                backStack.add(ReportScreen(contentType = contentType , contentId = contentId , reportedBy = userId))
                             }) {
                                 backStack.removeLastOrNull()
                             }
@@ -114,7 +137,9 @@ class MainActivity : ComponentActivity() {
                             com.example.settings_ui.screens.settings.SettingsScreen(viewModel = viewModel , onBack = {
                                 backStack.removeLastOrNull()
                             }) {
-
+                               FirebaseAuth.getInstance().signOut()
+                                backStack.clear()
+                                backStack.add(SignInScreen)
                             }
                         }
                         entry<UpdatesScreen>{
@@ -131,7 +156,16 @@ class MainActivity : ComponentActivity() {
                                 backStack.removeLastOrNull()
                             }
                         }
-                    }
+                      entry<ReportScreen>{ key ->
+                          val viewModel = koinViewModel<ReportScreenViewModel>()
+                          ReportsScreen(contentType = key.contentType , contentId = key.contentId , reportedBy = key.reportedBy , viewModel = viewModel) {
+                              backStack.removeLastOrNull()
+                          }
+                      }
+                    }  , entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator()
+                    )
                 )
             }
 

@@ -40,14 +40,8 @@ fun DetailsDialog(user: UserDTO, onDismiss: () -> Unit , onSave : (name : String
     var bio by rememberSaveable {
         mutableStateOf(user.bio)
     }
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
     Dialog(onDismissRequest = {}){
-        Column(modifier = Modifier.fillMaxWidth().background(colorMode).padding(6.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
                 Text(text = "Change Details" , fontSize = 20.sp , fontWeight = FontWeight.SemiBold)
             }

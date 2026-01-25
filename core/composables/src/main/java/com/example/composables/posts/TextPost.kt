@@ -1,6 +1,7 @@
 package com.example.composables.posts
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +52,7 @@ import com.example.utils.generic.toLocalTime
 fun TextPost(textPost : TextPostForUi = TextPostForUi(
     text = "Hello this is the post   " +
             "``` Hello world ```" , userProfile = "" , userName = "Jatin Kumar"
-) , isHome : Boolean = false, onDelete : (String) -> Unit = {}, isUser : Boolean = true, onProfileClick : (String) -> Unit, appMode : Color = black, onSaveClick : (status : Boolean , postId : String) -> Unit, onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean, postId : String) -> Unit
+) , onReport : (String , String) -> Unit , isHome : Boolean = false, onDelete : (String) -> Unit = {}, isUser : Boolean = true, onProfileClick : (String) -> Unit, onSaveClick : (status : Boolean , postId : String) -> Unit, onCommentClick : (postId : String) -> Unit, onLikeClick : (status : Boolean, postId : String) -> Unit
 ) {
     var isLiked by rememberSaveable {
         mutableStateOf(textPost.isLikedByUser)
@@ -80,6 +81,9 @@ fun TextPost(textPost : TextPostForUi = TextPostForUi(
                     if (isHome){
                         onDelete(textPost.postId)
                     }
+                    if (!isUser){
+                        onReport(textPost.postId , "post")
+                    }
                 }) {
                     if(isUser) {
                         if (isHome) {
@@ -95,7 +99,7 @@ fun TextPost(textPost : TextPostForUi = TextPostForUi(
         }
         MarkdownText(
             markdown = textPost.text , maxLines = if(expanded) Int.MAX_VALUE else 12 ,
-            color = if(appMode == black) Color.White else Color.Black  ,
+            color = if(isSystemInDarkTheme()) Color.White else Color.Black  ,
         )
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(text = "${textPost.likes} likes • ${textPost.whenUploaded.toLocalTime()}" , fontWeight = FontWeight.SemiBold)

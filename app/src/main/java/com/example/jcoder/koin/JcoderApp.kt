@@ -10,6 +10,8 @@ import com.example.feed_module.koin.feedDataModule
 import com.example.feed_ui.screens.koin.feedUiModule
 import com.example.network.koin.networkModule
 import com.example.post_ui.koin.postUiModule
+import com.example.reports_data.koin.reportDataModule
+import com.example.reports_ui.koin.reportUiModule
 import com.example.saved_data.koin.savedDataModule
 import com.example.saved_ui.koin.savedUiModule
 import com.example.search_data.koin.searchDataModule
@@ -32,7 +34,7 @@ class JcoderApp : Application() {
                 authDomainModule, authUiModule , authDataModule , mainModule , networkModule , postUiModule , utilsModule ,
                 accountUiModule , accountDataModule , feedDataModule , feedUiModule , searchUiModule , searchDataModule ,
                 savedUiModule , savedDataModule, singlePostUiModule , singlePostDataModule , settingsUiModule , updatesUiModule ,
-                updatesDataModule
+                updatesDataModule , reportDataModule , reportUiModule
                     ))
         }
 

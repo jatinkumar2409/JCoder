@@ -1,5 +1,6 @@
 package com.example.composables.utils
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -52,14 +53,8 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommentBottomSheet(onDismiss : () -> Unit = {} , comments : List<Comment> = emptyList() , networkStatus : Boolean , isLoading : Boolean , userProfile : String , userId : String  , onAdd : (comment : Comment) -> Unit = {} , onLongClick : (commentId : String , isOwner : Boolean) -> Unit){
-    var colorMode by remember {
-        mutableStateOf(Color.Unspecified)
-    }
-    getSystemTheme {
-        colorMode = it
-    }
     ModalBottomSheet(
-        onDismissRequest = { onDismiss() } , modifier = Modifier.background(colorMode)
+        onDismissRequest = { onDismiss() } , modifier = Modifier
     ) {
         if(!networkStatus && comments.isEmpty()){
             NoInternet()
@@ -94,6 +89,7 @@ private fun CommentsList(modifier: Modifier, comments: List<Comment> , userId : 
             Row(modifier = Modifier.fillMaxWidth().pointerInput(Unit){
                 detectTapGestures(
                     onLongPress = {
+                        Log.d("tagCom" , "item user id is ${item.userId} and userId is $userId")
                         onLongClick(item.commentId , item.userId == userId)
                     }
                 )
