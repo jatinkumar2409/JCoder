@@ -72,7 +72,7 @@ class PostUploadService : Service(){
        return NotificationCompat.Builder(this , "postUpload")
            .setContentTitle("Uploading Post")
            .setContentText(text)
-           .setSmallIcon(R.drawable.baseline_upload_24)
+           .setSmallIcon(R.drawable.jcoder_logo)
            .setProgress(0 , 0 , isLooping)
            .setOngoing(setOngoing)
            .build()

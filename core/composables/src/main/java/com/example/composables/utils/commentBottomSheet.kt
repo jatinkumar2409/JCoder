@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -108,6 +109,7 @@ private fun CommentsList(modifier: Modifier, comments: List<Comment> , userId : 
                         placeholder = ColorPainter(
                             primaryColor
                         ),
+                        contentScale = ContentScale.Crop,
                         error = ColorPainter(color = Color.Red)
                     )
 

@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -319,11 +320,11 @@ fun ShowUsersList(usersList : List<User> , onUserClick : (String) -> Unit){
                 AsyncImage(model = item.profilePicture , contentDescription = "Profile" , modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape) ,
+                    contentScale = ContentScale.Crop,
                     placeholder = ColorPainter(Color.LightGray) , error = ColorPainter(primaryColor)
                 )
                 Text(text = item.name , fontSize = 18.sp)
             }
-
         }
     }
 }
