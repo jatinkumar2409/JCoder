@@ -4,7 +4,7 @@
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-orange)](https://kotlinlang.org)  
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 ---
-A modern **social media Android app** built with Kotlin, featuring video/image uploads, real-time chat, feed aggregation, search, and moderation apis.
+A modern **social media Android app** built with Kotlin, featuring video/image uploads, feed aggregation, search, and moderation apis.
 
 ---
 ### Note : This project is in active development
