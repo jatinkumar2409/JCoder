@@ -42,7 +42,7 @@ A modern **social media Android app** built with Kotlin, featuring video/image u
 
 - **Language:** Kotlin  
 - **Framework:** Android Jetpack, Compose  
-- **Database:** Room, MongoDB  
+- **Database:** MongoDB  
 - **Networking:** Ktor 
 - **Media Storage:** Cloudinary (images/videos)
 - **Content Moderator:** Sightengine api   
